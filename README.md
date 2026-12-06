@@ -753,3 +753,7 @@ This project uses WhatsApp Web automation and is not endorsed by or affiliated w
 WhatsApp, Meta, Google, Groq or OpenClaw. You are responsible for
 complying with WhatsApp's Terms of Service, Google's API policies, and applicable
 privacy law (GDPR included). Use at your own risk.
+
+---
+
+Built by [Nottra](https://nottra.netlify.app) — self-hosted web apps and small AI tools, open source.
