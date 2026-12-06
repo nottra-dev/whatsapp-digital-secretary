@@ -4,7 +4,7 @@
 > indipendente: non è un prodotto WhatsApp/Meta e non è affiliato a WhatsApp o Meta.
 
 [![CI](https://github.com/nottra-dev/whatsapp-digital-secretary/actions/workflows/ci.yml/badge.svg)](https://github.com/nottra-dev/whatsapp-digital-secretary/actions/workflows/ci.yml)
-[![Release](https://img.shields.io/github/v/release/Nottra/whatsapp-digital-secretary?color=5eead4&label=release)](https://github.com/nottra-dev/whatsapp-digital-secretary/releases)
+[![Release](https://img.shields.io/github/v/release/nottra-dev/whatsapp-digital-secretary?color=5eead4&label=release)](https://github.com/nottra-dev/whatsapp-digital-secretary/releases)
 [![License: MIT](https://img.shields.io/badge/license-MIT-7dd3fc.svg)](LICENSE)
 [![Python](https://img.shields.io/badge/python-3.11%20%7C%203.12%20%7C%203.13%20%7C%203.14-3776ab.svg)](https://github.com/nottra-dev/whatsapp-digital-secretary/actions/workflows/ci.yml)
 

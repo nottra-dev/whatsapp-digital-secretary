@@ -1,6 +1,6 @@
 # Publishing to GitHub
 
-The live repository is [Nottra/whatsapp-digital-secretary](https://github.com/nottra-dev/whatsapp-digital-secretary).
+The live repository is [nottra-dev/whatsapp-digital-secretary](https://github.com/nottra-dev/whatsapp-digital-secretary).
 It is public and MIT-licensed. The latest published release is
 [v1.4.0](https://github.com/nottra-dev/whatsapp-digital-secretary/releases/tag/v1.4.0)
 (28 November 2026), whose notes live in
@@ -64,7 +64,7 @@ The repository already uses these twelve topics. Keep them aligned when the scop
 changes:
 
 ```bash
-gh repo edit Nottra/whatsapp-digital-secretary \
+gh repo edit nottra-dev/whatsapp-digital-secretary \
   --add-topic ai-assistant --add-topic apps-script --add-topic chatbot \
   --add-topic gmail --add-topic google-calendar --add-topic openclaw \
   --add-topic privacy --add-topic python --add-topic self-hosted \
