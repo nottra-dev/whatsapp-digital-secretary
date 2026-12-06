@@ -21,7 +21,12 @@ description = "Falsi positivi verificati: non sono credenziali."
 # Valori vuoti. La regola generic-api-key ha preso il *nome* della variabile
 # della riga successiva come se fosse il valore. Nessuna chiave `gsk_` esiste
 # nella storia (verificato con grep su tutti i commit).
-commits = [
-  "b25cd0d2d898e25d64d1cc3fb7d9f20ec037b07e",
-  "ad4119c14b4c6aab6dfd3e07776274c5edd836ff",
+# Il match si riconosce dal testo, non dal commit: gli stessi due falsi
+# positivi sono tornati in commit successivi (fd44f16, 0c1257e) e
+# l'allowlist per SHA lasciava la CI rossa. Le regex qui sotto coprono solo
+# il placeholder e la riga con il valore vuoto; una chiave vera non
+# corrisponde.
+regexes = [
+  '''INSERISCI_QUI_UN_SEGRETO_CASUALE_DI_ALMENO_32_CARATTERI''',
+  '''GROQ_API_KEY_2?=\s*$''',
 ]
