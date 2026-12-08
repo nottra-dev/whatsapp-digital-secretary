@@ -200,7 +200,7 @@ class SiteBuildTests(unittest.TestCase):
             self.assertIn(fact, page, fact)
         self.assertIn('"@type": "ProfilePage"', page)
         self.assertIn('"@type": "Person"', page)
-        for profile in ("https://nottra.netlify.app", "https://nottra.is-a.dev",
+        for profile in ("https://nottra-portfolio.vercel.app", "https://nottra.is-a.dev",
                         "https://www.linkedin.com/in/Nottra-Nottra-397b00354",
                         "https://www.instagram.com/Nottra"):
             self.assertIn(profile, page, profile)

@@ -47,7 +47,7 @@ ffmpeg -i docs/media/walkthrough.mp4 -vf "fps=12,scale=960:-2:flags=lanczos,spli
 Dopo aver creato il file, aggiungi in `README.md` e `README.it.md`:
 
 ```markdown
-![Walkthrough di Gina](docs/media/walkthrough.gif)
+![Walkthrough di Gina](media/walkthrough.gif)
 ```
 
 ## Regole di privacy

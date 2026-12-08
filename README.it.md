@@ -751,13 +751,13 @@ revocabili, memoria attiva cifrata, audit a prova di manomissione, backup fuori 
 Gina è progettata, scritta e mantenuta da **Nottra**, studente e sviluppatore
 software in Veneto. Costruisce siti web, applicazioni full-stack e
 automazioni; i suoi lavori sono pubblicati su
-[nottra.netlify.app](https://nottra.netlify.app) e
+[nottra-portfolio.vercel.app](https://nottra-portfolio.vercel.app) e
 [nottra.is-a.dev](https://nottra.is-a.dev), e tra i suoi progetti open
 source c'è [Lead Machine](https://website-mocha-one-59.vercel.app/it), un CRM con licenza
 MIT. Le stesse informazioni sono nella [pagina autore](site/autore.html) del sito
 pubblico.
 
-- Portfolio: <https://nottra.netlify.app>
+- Portfolio: <https://nottra-portfolio.vercel.app>
 - Sito personale e modulo di contatto: <https://nottra.is-a.dev>
 - GitHub: <https://github.com/nottra-dev>
 - LinkedIn: <https://www.linkedin.com/in/Nottra-Nottra-397b00354>
@@ -781,4 +781,4 @@ Google e della normativa privacy applicabile (GDPR incluso). Uso a proprio risch
 
 ---
 
-Built by [Nottra](https://nottra.netlify.app) — self-hosted web apps and small AI tools, open source.
+Built by [Nottra](https://nottra-portfolio.vercel.app) — self-hosted web apps and small AI tools, open source.
