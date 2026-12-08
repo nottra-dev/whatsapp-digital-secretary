@@ -6,7 +6,7 @@
 # `cryptography` serve a:
 #   - memory.py: memoria clienti cifrata a riposo (AES-256-GCM)
 #   - backup.py: archivi di backup cifrati (AES-256-GCM, chiave da scrypt)
-cryptography>=50.0.2,<51
+cryptography>=51.0.1,<52
 
 # `pypdf` serve a:
 #   - pdf_scan.py: estrarre il testo (e le annotazioni) di un PDF e passarlo al
