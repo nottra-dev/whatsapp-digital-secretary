@@ -73,6 +73,7 @@ documenti veri. Ogni azione che esce dall'azienda passa da un'approvazione espli
 | [`docs/AUDIT.md`](docs/AUDIT.md) | Audit verificato di funzionalità, sicurezza, WhatsApp e test ancora da fare |
 | [`AI_AGENT_PROMPT.md`](AI_AGENT_PROMPT.md) | Prompt pronto da incollare a un agente AI: installa, collega e verifica tutto da solo |
 | [`docs/WEBSITE.md`](docs/WEBSITE.md) | Sito pubblico: build, audit SEO, analytics, header di sicurezza, deploy |
+| [`docs/deploy.md`](docs/deploy.md) | Deploy: sito su Vercel, backend sempre acceso, dominio e release |
 | [`docs/TESTING.md`](docs/TESTING.md) | Controlli automatici e checklist manuale WhatsApp/dashboard/Google |
 | [`docs/E2E.md`](docs/E2E.md) | Prova end-to-end con un secondo telefono e account di test |
 | [`docs/DISASTER_RECOVERY.md`](docs/DISASTER_RECOVERY.md) | Backup cifrati, ripristino verificato, drill trimestrale |
@@ -186,8 +187,8 @@ documenti veri. Ogni azione che esce dall'azienda passa da un'approvazione espli
   opzionale, verifica Google/Bing/Yandex e security header. `site_build.py` rifiuta ID
   finti o malformati e `seo_audit.py` è il gate in CI. La dashboard privata non viene
   mai pubblicata. Vedi [docs/WEBSITE.md](docs/WEBSITE.md). Il volto pubblico di
-  Nottra è il sito statico <https://Nottra.github.io/Nottra-site/>
-  (GitHub Pages); questo build serve anche la sua card social 1200×630 come
+  Nottra è il sito statico <https://nottra-portfolio.vercel.app>
+  (Vercel); questo build serve anche la sua card social 1200×630 come
   `assets/nottra-og.jpg`.
 - **Autodiagnosi** — `doctor.py` controlla file installati, schede Preventivi/Contatti,
   motore PDF, regole di perimetro, policy anti-raffica, versione minima e feature di
@@ -753,7 +754,7 @@ software in Veneto. Costruisce siti web, applicazioni full-stack e
 automazioni; i suoi lavori sono pubblicati su
 [nottra-portfolio.vercel.app](https://nottra-portfolio.vercel.app) e
 [nottra.is-a.dev](https://nottra.is-a.dev), e tra i suoi progetti open
-source c'è [Lead Machine](https://website-mocha-one-59.vercel.app/it), un CRM con licenza
+source c'è [Lead Machine](https://leadmachine-nottra.vercel.app), un CRM con licenza
 MIT. Le stesse informazioni sono nella [pagina autore](site/autore.html) del sito
 pubblico.
 

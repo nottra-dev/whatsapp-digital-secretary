@@ -78,6 +78,7 @@ explicit approval.
 | [`docs/AUDIT.md`](docs/AUDIT.md) | Verified audit of features, security, WhatsApp and remaining test gaps (Italian) |
 | [`AI_AGENT_PROMPT.md`](AI_AGENT_PROMPT.md) | Copy-paste prompt for an AI agent: installs, connects and verifies everything (Italian) |
 | [`docs/WEBSITE.md`](docs/WEBSITE.md) | Public site: build, SEO audit, analytics, security headers, deploy |
+| [`docs/deploy.md`](docs/deploy.md) | Deploy: Vercel site, always-on backend, domain plan and releases |
 | [`docs/TESTING.md`](docs/TESTING.md) | Automated checks plus the manual WhatsApp/dashboard/Google checklist |
 | [`docs/E2E.md`](docs/E2E.md) | End-to-end run with a second phone and test accounts |
 | [`docs/DISASTER_RECOVERY.md`](docs/DISASTER_RECOVERY.md) | Encrypted backups, verified restore, quarterly drill |
@@ -192,7 +193,7 @@ explicit approval.
   `site_build.py` refuses to publish a fake or malformed ID and `seo_audit.py` is the
   CI gate. The private dashboard is never published. See
   [docs/WEBSITE.md](docs/WEBSITE.md). The public face of Nottra is the static
-  site at <https://Nottra.github.io/Nottra-site/> (GitHub Pages); this
+  site at <https://nottra-portfolio.vercel.app> (Vercel); this
   build also serves its 1200×630 social card as `assets/nottra-og.jpg`.
 - **Self-diagnosis** — `doctor.py` checks the installed files, the Preventivi/Contatti
   tabs, the PDF engine, the persona scope rules, the anti-burst policy, the OpenClaw
@@ -728,7 +729,7 @@ developer based between Veneto and Veneto, Italy. He builds websites, full-stack
 applications and automations; his work is published on
 [nottra-portfolio.vercel.app](https://nottra-portfolio.vercel.app) and
 [nottra.is-a.dev](https://nottra.is-a.dev), and other open-source
-projects of his include [Lead Machine](https://website-mocha-one-59.vercel.app/it), an
+projects of his include [Lead Machine](https://leadmachine-nottra.vercel.app), an
 MIT-licensed CRM. The public site carries the same information on its
 [author page](site/autore.html).
 

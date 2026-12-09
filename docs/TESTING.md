@@ -2,7 +2,7 @@
 
 ## Automated checks
 
-Run these before every release:
+Run these before every release. **Linux is the reference environment**: on native Windows the full suite reports platform failures that are not bugs in the code — the tests spawn shell scripts (`[WinError 193]`), check POSIX file modes (`chmod 600`) and read PDF text with a Linux engine. Run the suite inside WSL2 (Ubuntu) for a clean result.
 
 ```bash
 bash scripts/verify.sh
