@@ -17,7 +17,7 @@ dashboard.
 Built for **small businesses, professional practices, tradespeople and local
 services** that receive WhatsApp enquiries: it replies immediately, prepares PDF
 quotes, and sends nothing without your go-ahead. Public site:
-<https://gina-secretary.vercel.app>.
+<https://gina-nottra.vercel.app>.
 
 > **English** · [Italiano](README.it.md)
 
@@ -185,7 +185,7 @@ explicit approval.
   approval. A customer who asks “send me the PDF again” no longer hears that the
   command does not exist.
 - **Public website with SEO, analytics and security** — live at
-  <https://gina-secretary.vercel.app>. The separate [`site/`](site)
+  <https://gina-nottra.vercel.app>. The separate [`site/`](site)
   project builds a real public page for Gina and its author, with canonical URLs,
   Open Graph/Twitter cards, JSON-LD (`Person`, `SoftwareApplication`, `WebSite`,
   `FAQPage`), sitemap, robots, `security.txt`, GA4 with Consent Mode v2, optional

@@ -15,7 +15,7 @@ locale.
 
 Pensata per **aziende, studi professionali, artigiani e servizi locali** che ricevono
 richieste su WhatsApp: risponde subito, prepara preventivi in PDF e non invia nulla
-senza il tuo via libera. Sito pubblico: <https://gina-secretary.vercel.app>.
+senza il tuo via libera. Sito pubblico: <https://gina-nottra.vercel.app>.
 
 > [English](README.md) · **Italiano**
 
@@ -180,7 +180,7 @@ documenti veri. Ogni azione che esce dall'azienda passa da un'approvazione espli
   nuova approvazione. Chi chiede “mandami di nuovo il PDF” non si sente più rispondere
   che il comando non esiste.
 - **Sito pubblico con SEO, analytics e sicurezza** — online su
-  <https://gina-secretary.vercel.app>. Il progetto separato [`site/`](site)
+  <https://gina-nottra.vercel.app>. Il progetto separato [`site/`](site)
   genera una pagina pubblica reale per Gina e il suo autore, con canonical, Open
   Graph/Twitter Card, JSON-LD (`Person`, `SoftwareApplication`, `WebSite`, `FAQPage`),
   sitemap, robots, `security.txt`, GA4 con Consent Mode v2, Cloudflare Web Analytics
