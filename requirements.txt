@@ -13,4 +13,4 @@ cryptography>=50.0.2,<51
 #     firewall come contenuto non fidato, prima che il modello lo legga
 #   - un PDF cifrato, illeggibile o senza testo va in quarantena: non viene
 #     mai dato per buono
-pypdf>=7.2.0,<8
+pypdf>=7.4.1,<8
