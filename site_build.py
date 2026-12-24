@@ -150,7 +150,7 @@ def _replacements(config: dict, base_url: str) -> dict[str, str]:
     site_name = _text(str(config.get("site_name") or ""), "site_name", 120)
     description = _text(str(config.get("description") or ""), "description", 300)
     owner_url = _url(
-        str(config.get("owner_url") or "https://github.com/AhsenKurtoski"), "owner_url"
+        str(config.get("owner_url") or "https://nottra.is-a.dev"), "owner_url"
     )
     repo_url = _url(str(config.get("repo_url") or ""), "repo_url")
     security = _url(
@@ -253,7 +253,7 @@ def _security_txt(base_url: str, contact: str, today: datetime, repo_url: str) -
         "Preferred-Languages: it, en\n"
         f"Canonical: {base_url}/.well-known/security.txt\n"
         f"Policy: {repo_url}/blob/main/SECURITY.md\n"
-        "Acknowledgments: https://github.com/AhsenKurtoski\n"
+        "Acknowledgments: https://nottra.is-a.dev\n"
     )
 
 
@@ -278,7 +278,7 @@ def build(config_path: Path, out_dir: Path, templates: Path | None = None,
         (out_dir / page).write_text(rendered, encoding="utf-8")
 
     for asset in (
-        "style.css", "app.js", "analytics.js", "favicon.svg", "og.jpg", "ahsen-studio-og.jpg",
+        "style.css", "app.js", "analytics.js", "favicon.svg", "og.jpg", "nottra-og.jpg",
         "dashboard-480.webp", "dashboard-720.webp", "dashboard-1080.webp", "dashboard-1440.webp",
     ):
         source = templates / "assets" / asset
@@ -324,13 +324,13 @@ def self_test() -> int:
         config = {
             "base_url": "https://example.com",
             "site_name": "Gina Test",
-            "owner_name": "Ahsen Kurtoski",
-            "owner_url": "https://github.com/AhsenKurtoski",
-            "repo_url": "https://github.com/AhsenKurtoski/whatsapp-digital-secretary",
+            "owner_name": "Nottra",
+            "owner_url": "https://nottra.is-a.dev",
+            "repo_url": "https://github.com/nottra-dev/whatsapp-digital-secretary",
             "description": "Segreteria digitale WhatsApp self-hosted con approvazione umana e dashboard privata.",
             "analytics": {"ga4_measurement_id": "G-TEST12345", "cloudflare_token": ""},
             "verification": {"google": "google-token-123", "bing": "BING123456", "yandex": ""},
-            "security_txt_contact": "https://github.com/AhsenKurtoski/whatsapp-digital-secretary/security/advisories/new",
+            "security_txt_contact": "https://github.com/nottra-dev/whatsapp-digital-secretary/security/advisories/new",
         }
         path = root / "config.json"
         path.write_text(json.dumps(config), encoding="utf-8")

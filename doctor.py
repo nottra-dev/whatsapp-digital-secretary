@@ -69,6 +69,8 @@ REQUIRED_FILES = [
     "gdpr.py",
     "backup.py",
     "live.py",
+    "wa_cloud.py",
+    "wa_server.py",
     "i18n.json",
 ]
 DASHBOARD_MARKERS = ['data-tab="quotes"', 'id="quotesBody"', 'data-tab="contacts"']
@@ -706,6 +708,36 @@ def run_checks(
         f"{len(keys)} chiavi configurate." if keys else "Nessuna chiave AI trovata.",
         "" if keys else "Dashboard → Chiavi, oppure modifica ~/.openclaw/secretary/secrets.env.",
     ))
+
+    # 9b. WhatsApp Cloud API ufficiale (opzionale). Solo i nomi, mai i valori:
+    # il canale può restare WhatsApp Web, quindi l'assenza non è un "fail".
+    present = {
+        line.split("=", 1)[0].strip()
+        for line in secrets.splitlines()
+        if "=" in line and not line.strip().startswith("#")
+    }
+    missing_wa = [name for name in config.whatsapp_secret_names(required_only=True)
+                  if name not in present]
+    if missing_wa:
+        checks.append(_check(
+            "wa_cloud", "WhatsApp Cloud API", "info",
+            "Non configurato: resta attivo il canale WhatsApp Web.",
+            "Per il canale ufficiale vedi docs/CLOUD_API.md, poi bash scripts/install.sh.",
+        ))
+    else:
+        webhook_up = False
+        if http:
+            try:
+                webhook_up = _http("http://127.0.0.1:8790/healthz", timeout=3.0)[0] == 200
+            except Exception:
+                webhook_up = False
+        checks.append(_check(
+            "wa_cloud", "WhatsApp Cloud API",
+            "ok" if webhook_up else "warn",
+            "Credenziali presenti" + (" · webhook in ascolto" if webhook_up
+                                      else " · webhook non raggiungibile"),
+            "" if webhook_up else "systemctl --user restart openclaw-wa-webhook.service",
+        ))
 
     # 10. Servizi systemd e timer
     if services:

@@ -138,6 +138,31 @@ class DashboardAccessibilityTests(unittest.TestCase):
             if value and re.fullmatch(r"\d+", value):
                 self.assertLessEqual(int(value), 0, f"{tag} tabindex={value}")
 
+    def test_reduced_motion_is_respected(self):
+        self.assertIn("prefers-reduced-motion: reduce", self.source)
+        self.assertIn("animation-duration:.001ms", self.source)
+
+    def test_landmarks_and_focusable_table_regions(self):
+        self.assertIn('role="banner"', self.source)
+        self.assertIn('role="contentinfo"', self.source)
+        labels = re.findall(r'class="table-wrap" tabindex="0" role="region" aria-label="([^"]+)"', self.source)
+        self.assertGreaterEqual(len(labels), 8)
+        self.assertEqual(len(labels), len(set(labels)), "ogni tabella scorrevole deve avere un nome unico")
+        self.assertEqual(self.source.count('class="table-wrap"'), self.source.count('class="table-wrap" tabindex="0" role="region"'))
+
+    def test_every_dashboard_area_has_a_plain_italian_explanation(self):
+        guide = self.source.split('id="tab-guide"', 1)[1].split("</section>", 1)[0]
+        opening = self.source.split('id="tab-guide"', 1)[1].split(">", 1)[0]
+        self.assertIn('lang="it"', opening)
+        self.assertGreaterEqual(guide.count("Come si usa:"), 13)
+        self.assertIn("Nulla esce senza di te", guide)
+        labels = re.findall(r'data-tab="([a-z]+)"[^>]*>\s*<span[^>]*>([^<]+)</span>', self.source)
+        self.assertGreaterEqual(len(labels), 13)
+        for key, label in labels:
+            if key == "guide":
+                continue
+            self.assertIn(label, guide, f"manca la spiegazione di {label}")
+
 
 if __name__ == "__main__":
     unittest.main()

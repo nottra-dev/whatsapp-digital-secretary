@@ -30,7 +30,7 @@ un pezzo dichiarato · **No** = assente · **Da provare** = serve la macchina/ac
 | Isolamento tra clienti | **Parziale** | Memoria cifrata per numero (`memory.py`, test `test_contact_file_is_encrypted_at_rest`), transcript redatti, ogni endpoint dashboard richiede ruolo. Non è un multi-tenant: chi ha ruolo `viewer`/`operator` vede tutte le conversazioni dell'attività |
 | Nessun cliente ottiene dati altrui | **Da provare** | Non esiste una superficie pubblica per clienti: il rischio è lato dashboard. Serve un test avversariale su token condivisi e URL manipolati |
 | Prompt injection (messaggi e allegati) | **Parziale** | `gateway_policy` valida i tool esposti, `smoke_guard` protegge i test, `test_persona` verifica il tono. **Manca** un corpus di attacchi ("ignora le istruzioni…", PDF con testo nascosto) eseguito in CI |
-| Webhook falsificati / replay | **Parziale** | Firma `X-Gina-Signature: sha256=<hmac>` sul corpo esatto (`webhooks.py`), secret per endpoint | La firma **non include un timestamp**: un corpo firmato intercettato può essere riprodotto. Manca una finestra anti-replay |
+| Webhook falsificati / replay | **Sì** | `X-Gina-Timestamp` + `X-Gina-Signature-V2: sha256=HMAC(secret, "<timestamp>.<corpo>")`, finestra `TIMESTAMP_TOLERANCE = 300 s`, `ReplayCache` che rifiuta una firma già vista, `verify()` con `allow_legacy`; test `test_new_delivery_carries_signed_timestamp`, `test_old_body_still_verifies_with_legacy_signature`, `test_altered_signature_is_rejected`, `test_replay_is_rejected` | La vecchia `X-Gina-Signature` (HMAC del solo corpo) viaggia ancora durante la transizione: chi verifica **solo** quella non ha anti-replay. Si chiude con `set_legacy_signature(id, False)` / `webhooks.py --legacy off --id N` |
 | Scadenza e revoca sessioni | **Sì** | `SESSION_TTL = 12h`, cookie `HttpOnly; SameSite=Strict`, `revoke_sessions()`, rotazione token, TOTP 2FA (`identity.py`) | — |
 | Cifratura memoria, backup, credenziali | **Sì** | Memoria cifrata, backup scrypt + AES-GCM (`backup.py`), `secrets.env` 600, nessun segreto nel repo; test dedicati | La chiave locale vive in `~/.openclaw/secretary` con permessi 600: chi ha la shell dell'utente ha i dati |
 | Export e cancellazione GDPR | **Sì** | `gdpr.py --export`, `--delete`, `--retention --apply`, inventario; test `test_delete_contact_removes_everything` | La cancellazione non riscrive i backup già creati: vanno ruotati |
@@ -38,17 +38,45 @@ un pezzo dichiarato · **No** = assente · **Da provare** = serve la macchina/ac
 | Provider AI e conservazione documentati | **Sì** | `docs/GDPR.md`: responsabili, dati inviati, retention 180 giorni, base giuridica | — |
 | Autorizzazioni operatori | **Sì** | `identity.role_allows`, 403, audit di ogni azione, test `test_conversations_and_handoff_permissions`, `test_admin_only_sections` | — |
 
+### Webhook: verifica lato ricevente
+
+Ogni consegna porta `X-Gina-Timestamp` (epoch) e `X-Gina-Signature-V2`, cioè
+`sha256=HMAC(secret, "<timestamp>.<corpo esatto>")`; continua ad arrivare anche la firma
+storica `X-Gina-Signature = sha256=HMAC(secret, <corpo>)`. Il ricevente verifica **prima**
+di interpretare il JSON:
+
+```python
+import webhooks
+
+cache = webhooks.ReplayCache()   # una istanza per processo ricevente
+result = webhooks.verify(
+    raw_body, secret,
+    v2_signature=headers.get("X-Gina-Signature-V2"),
+    timestamp=headers.get("X-Gina-Timestamp"),
+    legacy_signature=headers.get("X-Gina-Signature"),   # solo durante la transizione
+    cache=cache,
+)
+if not result["ok"]:
+    return 401, result["reason"]   # firma alterata, replay o timestamp fuori finestra
+```
+
+Se arriva un timestamp si accetta **solo** la firma V2: una firma storica valida non
+salva un corpo con V2 alterata (niente downgrade). Senza timestamp si accetta la firma
+storica finché `allow_legacy` resta vero, così un endpoint non aggiornato continua a
+funzionare durante la transizione. |
+
 ## 3. WhatsApp e integrazioni
 
 | Voce | Stato | Note |
 |---|---|---|
-| WhatsApp Cloud API ufficiale | **No, per scelta** | Il progetto usa OpenClaw su WhatsApp Web. `docs/WHATSAPP_BAN.md` descrive il rischio di restrizione del numero. Passare alla Cloud API è un cambio di architettura, non una configurazione |
+| WhatsApp Cloud API ufficiale | **Sì / da provare sul numero reale** | `wa_cloud.py` (firma, handshake, parsing, dedupe, invio, retry, motivi) e `wa_server.py` (webhook pubblico, coda, dedupe, ponte all'agente OpenClaw via `/v1/chat/completions` su loopback). 57 test + due `--self-test`; `systemd/openclaw-wa-webhook.service` e `scripts/install.sh` avviano il servizio solo con le credenziali presenti. **Manca** la prova con un numero Meta reale e un dominio TLS: finché non è fatta non si dichiara il canale "in esercizio" |
+| Server webhook Cloud API | **Sì** | Solo `POST /webhooks/whatsapp` + `GET /healthz`, firma sul corpo esatto, corpo max 1 MiB, `503` a coda piena senza perdere né marcare il messaggio, log senza testo e con numeri mascherati, token del gateway mai stampato; Caddy espone solo la rotta del webhook | Il gateway `/v1/chat/completions` è potere da operatore: deve restare su loopback. I media non vengono scaricati e un mittente BSUID non riceve risposta |
 | Stabilità connessione WhatsApp Web | **Da provare** | Watchdog + `Restart=always` coprono il processo, non la sessione: serve osservazione reale di 24–48 h |
 | Riconnessione automatica | **Parziale** | `watchdog.py` riavvia gateway e dashboard; la nuova scansione QR resta manuale |
 | Vocali e trascrizione | **No** | Nessuna trascrizione nel progetto; OpenClaw consegna l'audio, il bot non lo interpreta |
 | Immagini e documenti ricevuti | **No** | Nessuna classificazione o archiviazione (vedi "Gestione allegati") |
 | Messaggi non consegnati | **Parziale** | `send_message` riporta l'errore di OpenClaw e non scrive in memoria; non c'è coda di retry |
-| Webhook: retry e duplicati | **Parziale** | Firma HMAC, log consegne, stato per endpoint (`webhooks.deliveries`); nessun retry automatico né deduplica |
+| Webhook: retry e duplicati | **Parziale** | Un retry automatico, log consegne, stato per endpoint (`webhooks.deliveries`), timestamp+`ReplayCache` lato ricevente; test `test_retry_then_success` | Nessuna coda persistente: se il ricevente resta giù oltre i due tentativi la consegna è persa |
 | Limiti di invio e rate limit | **Sì** | `quotas.py` (limiti giornalieri per provider), `rate_limit` dashboard (login, azioni, invio), backoff |
 | Gmail con invio reale | **Da provare** | Test con bridge simulato verdi; la consegna reale richiede account e bridge autorizzato |
 | Calendar: crea/modifica/elimina | **Parziale / da provare** | Solo creazione con approvazione; modifica ed eliminazione non implementate |
@@ -85,11 +113,28 @@ un pezzo dichiarato · **No** = assente · **Da provare** = serve la macchina/ac
 | Licenze dipendenze | MIT per il progetto; dipendenze Python minime, Node/OpenClaw esterno. Manca un controllo automatico licenze in CI |
 | About GitHub senza Docker | **Azione manuale**: si cambia solo dalle impostazioni del repository (o con l'integrazione GitHub), non dal codice |
 
+
+## 7. Aggiornamento 24 dicembre 2026 — Nottra, dashboard, accessibilità, confronto
+
+| Voce | Stato | Evidenza |
+| --- | --- | --- |
+| Brand Nottra e dati personali rimossi | **Sì** | `tests/test_brand.py` (5 test) e `git grep` senza occorrenze di nome, città o email personale nei file pubblici; sito, README e docs puntano a nottra.is-a.dev, github.com/nottra-dev, X e al modulo di contatto ufficiale |
+| Guida in italiano semplice nella dashboard | **Sì** | scheda **Guida**: flusso in 4 passaggi, 13 schede "cosa fa / come si usa", 3 regole d'oro; test in `test_dashboard_a11y.py` |
+| Accessibilità dashboard (axe-core 4.10.2) | **Sì, misurato** | 0 violazioni su 14 schede a 1440 px, dashboard demo con dati finti; console 0 errori/warning; `prefers-reduced-motion` verificato (animazioni `none`) |
+| Reflow e zoom | **Sì, misurato** | 0 overflow orizzontale a 320, 390, 720 (1440 a zoom 200%), 768, 1440 px su tutte le 14 schede; tabelle larghe dentro contenitori scorrevoli raggiungibili da tastiera |
+| Test, lint, tipi, coverage | **Sì, misurato** | 484 test unitari verdi; ruff e mypy puliti; coverage 86% (gate 86%) |
+| Confronto con ManyChat, WATI, Twilio | **Sì** | [`docs/COMPARISON.md`](COMPARISON.md) in italiano e inglese, con fonti ufficiali, numeri misurati e voci "non misurato" |
+| Documentazione bilingue | **Parziale** | README e README.it completi; Cloud API in italiano e inglese; le altre guide restano in italiano |
+| Email professionale Nottra | **No, per scelta** | Nottra non pubblica indirizzi email: il canale ufficiale è il modulo di contatto. Un indirizzo dedicato (es. dominio Nottra) richiede che il titolare lo attivi |
+| Prova reale Cloud API su numero Meta e TLS | **Da provare** | Richiede credenziali e dominio dell'utente; non eseguibile in sandbox |
+| Misure di carico, latenza e costo reale | **Da provare / non misurato** | Servono traffico reale e account Meta |
+
 ## 6. Prossimi passi, in ordine di rischio
 
-1. **Sicurezza webhook**: aggiungere timestamp firmato + finestra anti-replay (rompe la
-   compatibilità con gli endpoint esistenti solo se si rifiuta la vecchia firma: farlo
-   con una transizione di 30 giorni).
+1. **Chiudere la transizione webhook**: la doppia firma è già attiva. Dopo 30 giorni
+   (o quando i riceventi verificano `X-Gina-Timestamp` + `X-Gina-Signature-V2`), eseguire
+   `python3 webhooks.py --legacy off --id N` su ogni endpoint: da quel momento viaggia solo
+   la firma con timestamp e `verify(..., allow_legacy=False)` rifiuta la vecchia.
 2. **Test di prompt injection** con un corpus di 10–15 attacchi in CI: è l'unica difesa
    verificabile senza account.
 3. **Ricerca conversazioni in dashboard**: full-text su numero, nome, data e testo, con

@@ -554,6 +554,141 @@ class WebhookEdgeTests(TempBase):
             webhooks.test_endpoint(999, base=self.base)
 
 
+class WebhookSignatureTests(TempBase):
+    body = b'{"data":{"score":82},"event":"lead.created"}'
+
+    def test_new_delivery_carries_signed_timestamp(self):
+        received = []
+
+        class Sink(BaseHTTPRequestHandler):
+            def log_message(self, *args):
+                return
+
+            def do_POST(self):
+                length = int(self.headers.get("Content-Length") or 0)
+                received.append({
+                    "body": self.rfile.read(length),
+                    "legacy": self.headers.get("X-Gina-Signature"),
+                    "v2": self.headers.get("X-Gina-Signature-V2"),
+                    "timestamp": self.headers.get("X-Gina-Timestamp"),
+                })
+                self.send_response(200)
+                self.send_header("Content-Length", "0")
+                self.end_headers()
+
+        server = ThreadingHTTPServer(("127.0.0.1", 0), Sink)
+        threading.Thread(target=server.serve_forever, daemon=True).start()
+        try:
+            webhooks.add_endpoint(f"http://127.0.0.1:{server.server_port}/hook",
+                                  ["lead.created"], secret="s3cret", base=self.base)
+            self.assertTrue(webhooks.emit("lead.created", {"score": 82}, base=self.base)["ok"])
+        finally:
+            server.shutdown()
+            server.server_close()
+        self.assertEqual(len(received), 1)
+        sent = received[0]
+        self.assertTrue(sent["timestamp"].isdigit())
+        self.assertEqual(webhooks.verify(
+            sent["body"], "s3cret", v2_signature=sent["v2"], timestamp=sent["timestamp"],
+        ), {"ok": True, "scheme": "v2", "reason": ""})
+        self.assertEqual(webhooks.verify(
+            sent["body"], "s3cret", legacy_signature=sent["legacy"],
+        )["scheme"], "legacy")
+
+    def test_old_body_still_verifies_with_legacy_signature(self):
+        # Corpo consegnato prima dell'aggiornamento: solo firma storica, nessun timestamp.
+        legacy = webhooks.signature(self.body, "old-secret")
+        result = webhooks.verify(self.body, "old-secret", legacy_signature=legacy)
+        self.assertTrue(result["ok"], result)
+        self.assertEqual(result["scheme"], "legacy")
+        closed = webhooks.verify(self.body, "old-secret", legacy_signature=legacy, allow_legacy=False)
+        self.assertFalse(closed["ok"])
+        self.assertFalse(webhooks.verify(self.body, "altro-secret", legacy_signature=legacy)["ok"])
+
+    def test_altered_signature_is_rejected(self):
+        stamp = int(time.time())
+        good = webhooks.signature_v2(self.body, "s3cret", stamp)
+        self.assertTrue(webhooks.verify(self.body, "s3cret", v2_signature=good, timestamp=stamp)["ok"])
+        tampered = good[:-1] + ("0" if good[-1] != "0" else "1")
+        self.assertEqual(webhooks.verify(
+            self.body, "s3cret", v2_signature=tampered, timestamp=stamp,
+        )["reason"], "firma v2 non valida")
+        self.assertFalse(webhooks.verify(
+            self.body + b" ", "s3cret", v2_signature=good, timestamp=stamp,
+        )["ok"])
+        self.assertFalse(webhooks.verify(
+            self.body, "s3cret", v2_signature=good, timestamp=str(stamp + 1),
+        )["ok"])
+        # Nessun downgrade: con un timestamp valido la vecchia firma non basta.
+        downgrade = webhooks.verify(
+            self.body, "s3cret", legacy_signature=webhooks.signature(self.body, "s3cret"),
+            v2_signature=tampered, timestamp=stamp,
+        )
+        self.assertFalse(downgrade["ok"])
+        self.assertEqual(downgrade["reason"], "firma v2 non valida")
+        self.assertFalse(webhooks.verify(
+            self.body, "s3cret", v2_signature=good, timestamp="ieri",
+        )["ok"])
+
+    def test_replay_is_rejected(self):
+        stamp = int(time.time())
+        sig = webhooks.signature_v2(self.body, "s3cret", stamp)
+        cache = webhooks.ReplayCache()
+        first = webhooks.verify(self.body, "s3cret", v2_signature=sig, timestamp=stamp, cache=cache)
+        self.assertTrue(first["ok"], first)
+        replay = webhooks.verify(self.body, "s3cret", v2_signature=sig, timestamp=stamp, cache=cache)
+        self.assertFalse(replay["ok"])
+        self.assertIn("replay", replay["reason"])
+        # Corpo identico ma nuova consegna firmata adesso: passa.
+        fresh = int(stamp) + 1
+        later = webhooks.verify(
+            self.body, "s3cret", v2_signature=webhooks.signature_v2(self.body, "s3cret", fresh),
+            timestamp=fresh, cache=cache, now=fresh,
+        )
+        self.assertTrue(later["ok"], later)
+        # Fuori finestra: rifiutata anche la prima volta.
+        old = webhooks.verify(
+            self.body, "s3cret", v2_signature=sig, timestamp=stamp,
+            now=stamp + webhooks.TIMESTAMP_TOLERANCE + 1, cache=webhooks.ReplayCache(),
+        )
+        self.assertEqual(old["reason"], "timestamp fuori finestra")
+
+    def test_legacy_transition_can_be_closed(self):
+        received = []
+
+        class Sink(BaseHTTPRequestHandler):
+            def log_message(self, *args):
+                return
+
+            def do_POST(self):
+                length = int(self.headers.get("Content-Length") or 0)
+                received.append((self.rfile.read(length), self.headers.get("X-Gina-Signature"),
+                                 self.headers.get("X-Gina-Signature-V2"),
+                                 self.headers.get("X-Gina-Timestamp")))
+                self.send_response(200)
+                self.send_header("Content-Length", "0")
+                self.end_headers()
+
+        server = ThreadingHTTPServer(("127.0.0.1", 0), Sink)
+        threading.Thread(target=server.serve_forever, daemon=True).start()
+        try:
+            endpoint = webhooks.add_endpoint(f"http://127.0.0.1:{server.server_port}/h",
+                                             ["lead.created"], secret="s", base=self.base)
+            self.assertTrue(endpoint["legacy_signature"])
+            self.assertTrue(webhooks.set_legacy_signature(endpoint["id"], False, self.base))
+            self.assertFalse(webhooks.list_endpoints(self.base)[0]["legacy_signature"])
+            webhooks.emit("lead.created", {}, base=self.base)
+            self.assertFalse(webhooks.set_legacy_signature(999, False, self.base))
+        finally:
+            server.shutdown()
+            server.server_close()
+        self.assertEqual(len(received), 1)
+        body, legacy, v2, stamp = received[0]
+        self.assertIsNone(legacy)
+        self.assertEqual(webhooks.verify(body, "s", v2_signature=v2, timestamp=stamp),
+                         {"ok": True, "scheme": "v2", "reason": ""})
+
+
 class WizardTests(TempBase):
     def test_run_aborts_when_whatsapp_missing(self):
         import setup_wizard

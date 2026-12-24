@@ -3,10 +3,10 @@
 > **Repository ufficiale** della Segreteria Digitale self-hosted. È un progetto
 > indipendente: non è un prodotto WhatsApp/Meta e non è affiliato a WhatsApp o Meta.
 
-[![CI](https://github.com/AhsenKurtoski/whatsapp-digital-secretary/actions/workflows/ci.yml/badge.svg)](https://github.com/AhsenKurtoski/whatsapp-digital-secretary/actions/workflows/ci.yml)
-[![Release](https://img.shields.io/github/v/release/AhsenKurtoski/whatsapp-digital-secretary?color=5eead4&label=release)](https://github.com/AhsenKurtoski/whatsapp-digital-secretary/releases)
+[![CI](https://github.com/nottra-dev/whatsapp-digital-secretary/actions/workflows/ci.yml/badge.svg)](https://github.com/nottra-dev/whatsapp-digital-secretary/actions/workflows/ci.yml)
+[![Release](https://img.shields.io/github/v/release/nottra-dev/whatsapp-digital-secretary?color=5eead4&label=release)](https://github.com/nottra-dev/whatsapp-digital-secretary/releases)
 [![License: MIT](https://img.shields.io/badge/license-MIT-7dd3fc.svg)](LICENSE)
-[![Python](https://img.shields.io/badge/python-3.11%20%7C%203.12%20%7C%203.13%20%7C%203.14-3776ab.svg)](https://github.com/AhsenKurtoski/whatsapp-digital-secretary/actions/workflows/ci.yml)
+[![Python](https://img.shields.io/badge/python-3.11%20%7C%203.12%20%7C%203.13%20%7C%203.14-3776ab.svg)](https://github.com/nottra-dev/whatsapp-digital-secretary/actions/workflows/ci.yml)
 
 Una segreteria digitale **self-hosted** e privata per WhatsApp. Risponde ai clienti
 con il tono della tua attività, conosce servizi e prezzi, raccoglie lead e richieste
@@ -15,7 +15,7 @@ locale.
 
 Pensata per **aziende, studi professionali, artigiani e servizi locali** che ricevono
 richieste su WhatsApp: risponde subito, prepara preventivi in PDF e non invia nulla
-senza il tuo via libera. Sito pubblico: <https://gina-secretary.vercel.app>.
+senza il tuo via libera. Sito pubblico: <https://gina-nottra.vercel.app>.
 
 > [English](README.md) · **Italiano**
 
@@ -34,7 +34,7 @@ senza il tuo via libera. Sito pubblico: <https://gina-secretary.vercel.app>.
 | | |
 |---|---|
 | **Versione** | [v1.4.0](CHANGELOG.md) (`pyproject.toml`) — Gina platform: intelligence, ruoli, GDPR, backup |
-| **CI su `main`** | [Tutti i controlli verdi](https://github.com/AhsenKurtoski/whatsapp-digital-secretary/actions/workflows/ci.yml) (ultima verifica 20 nov 2026): test unitari, tutti i self-test Python, test di consegna email, handler del bridge Apps Script, sintassi degli script shell |
+| **CI su `main`** | [Tutti i controlli verdi](https://github.com/nottra-dev/whatsapp-digital-secretary/actions/workflows/ci.yml) (ultima verifica 20 nov 2026): test unitari, tutti i self-test Python, test di consegna email, handler del bridge Apps Script, sintassi degli script shell |
 | **Python** | 3.11, 3.12, 3.13 e 3.14, tutte coperte dalla CI |
 | **Piattaforme** | Linux o WSL2 con systemd utente (nessun Docker richiesto) |
 | **Licenza** | MIT |
@@ -69,6 +69,8 @@ documenti veri. Ogni azione che esce dall'azienda passa da un'approvazione espli
 | Documento | Cosa spiega |
 |---|---|
 | [`docs/QUICKSTART.md`](docs/QUICKSTART.md) | Guida rapida per chi non è tecnico: dalla prima installazione alla prima risposta, in 15 minuti |
+| [`docs/CLOUD_API.md`](docs/CLOUD_API.md) · [`docs/CLOUD_API.en.md`](docs/CLOUD_API.en.md) | Canale ufficiale WhatsApp Cloud API: app Meta, nomi delle credenziali, webhook pubblico con Caddy, collegamento a OpenClaw e limiti reali (italiano e inglese) |
+| [`docs/COMPARISON.md`](docs/COMPARISON.md) | Confronto funzione per funzione con ManyChat, WATI e Twilio: numeri misurati, dove vinciamo, dove perdiamo, cosa non è misurato (italiano e inglese) |
 | [`docs/LOW_SPEC.md`](docs/LOW_SPEC.md) | Macchine leggere: RAM misurata, profilo `low_memory`, zram e swap, verifica sul campo con `scripts/lowmem_check.py`, nessun Docker |
 | [`docs/AUDIT.md`](docs/AUDIT.md) | Audit verificato di funzionalità, sicurezza, WhatsApp e test ancora da fare |
 | [`AI_AGENT_PROMPT.md`](AI_AGENT_PROMPT.md) | Prompt pronto da incollare a un agente AI: installa, collega e verifica tutto da solo |
@@ -166,16 +168,16 @@ documenti veri. Ogni azione che esce dall'azienda passa da un'approvazione espli
   nuova approvazione. Chi chiede “mandami di nuovo il PDF” non si sente più rispondere
   che il comando non esiste.
 - **Sito pubblico con SEO, analytics e sicurezza** — online su
-  <https://gina-secretary.vercel.app>. Il progetto separato [`site/`](site)
-  genera una pagina pubblica reale per Gina e il suo autore, con canonical, Open
+  <https://gina-nottra.vercel.app>. Il progetto separato [`site/`](site)
+  genera una pagina pubblica reale per Gina e per Nottra, con canonical, Open
   Graph/Twitter Card, JSON-LD (`Person`, `SoftwareApplication`, `WebSite`, `FAQPage`),
   sitemap, robots, `security.txt`, GA4 con Consent Mode v2, Cloudflare Web Analytics
   opzionale, verifica Google/Bing/Yandex e security header. `site_build.py` rifiuta ID
   finti o malformati e `seo_audit.py` è il gate in CI. La dashboard privata non viene
-  mai pubblicata. Vedi [docs/WEBSITE.md](docs/WEBSITE.md). Il volto pubblico di
-  Ahsen-Studio è il sito statico <https://ahsenkurtoski.github.io/ahsen-studio-site/>
-  (GitHub Pages); questo build serve anche la sua card social 1200×630 come
-  `assets/ahsen-studio-og.jpg`.
+  mai pubblicata. Vedi [docs/WEBSITE.md](docs/WEBSITE.md). Il sito di Nottra è
+  <https://nottra.is-a.dev>; questo build serve anche la card social condivisa 1200×630
+  come `assets/nottra-og.jpg`.
+- **Guida in italiano semplice dentro la dashboard** — la scheda **Guida** spiega ogni area del pannello, cosa fa e come si usa: flusso in 4 passaggi, una scheda per ogni sezione e tre regole d'oro. Tabelle raggiungibili da tastiera, nomi univoci per le aree e supporto a `prefers-reduced-motion` rendono l'interfaccia usabile da 320 a 1440 px e a zoom 200%.
 - **Autodiagnosi** — `doctor.py` controlla file installati, schede Preventivi/Contatti,
   motore PDF, regole di perimetro, policy anti-raffica, versione minima e feature di
   OpenClaw, allowlist dei tool MCP, unità systemd e API locali, e stampa il comando
@@ -241,7 +243,7 @@ Nessun dato dei clienti viene inviato a un servizio dashboard di terze parti.
 Senza chiavi API, senza WhatsApp e senza account Google:
 
 ```bash
-git clone https://github.com/AhsenKurtoski/whatsapp-digital-secretary.git
+git clone https://github.com/nottra-dev/whatsapp-digital-secretary.git
 cd whatsapp-digital-secretary
 python3 demo.py
 ```
@@ -253,7 +255,7 @@ inviato nulla e la tua installazione reale non viene toccata.
 ## Avvio rapido
 
 ```bash
-git clone https://github.com/AhsenKurtoski/whatsapp-digital-secretary.git
+git clone https://github.com/nottra-dev/whatsapp-digital-secretary.git
 cd whatsapp-digital-secretary
 
 # 0. Dipendenza runtime (memoria clienti e backup cifrati AES-256-GCM)
@@ -307,7 +309,7 @@ bridge sia raggiungibile e che la chiamata firmata `health` possa accedere sia a
 sia a Calendar. Con `gog` il comando equivalente è:
 
 ```bash
-gog-secretary auth add tuo-account@gmail.com \
+gog-secretary auth add tuo-account@example.com \
   --services gmail,calendar --gmail-scope read-send --manual
 ```
 
@@ -469,7 +471,7 @@ implementata in codice testato, non è un annuncio:
 | Risposte live | intento, memoria per cliente e cache verificata dietro il tool `client_brief`; il plugin alimenta ogni messaggio reale | `python3 live.py --brief "A che ora aprite?" --json` |
 | Quote AI | richieste, token, 429, soglie e alert | `python3 quotas.py --json` |
 | Utenti e ruoli | admin / operatore / solo lettura, token hash, audit per utente | `python3 identity.py --add "Anna" --role operator` |
-| Webhook | eventi firmati HMAC verso Zapier/Make/HubSpot | `python3 webhooks.py --list` |
+| Webhook | eventi firmati HMAC-SHA256 con timestamp firmato e finestra anti-replay (firma storica durante la transizione) | `python3 webhooks.py --list` |
 | Conversazioni | transcript con redazione, handoff bot→umano e invio dei messaggi come operatore dalla dashboard | dashboard → Conversazioni |
 | Statistiche | KPI e serie 14 giorni sui dati reali | dashboard → Statistiche |
 | GDPR | accesso, cancellazione, retention, inventario dati | [`docs/GDPR.md`](docs/GDPR.md) · `python3 gdpr.py --report` |
@@ -479,7 +481,7 @@ implementata in codice testato, non è un annuncio:
 | Audit a prova di manomissione | ogni voce contiene l'hash della precedente; modificare o togliere una riga rompe la catena; la rotazione conserva segmenti numerati senza perdere voci | `python3 identity.py --verify-audit` |
 | Ban WhatsApp | piano operativo e comunicazione ai clienti | [`docs/WHATSAPP_BAN.md`](docs/WHATSAPP_BAN.md) |
 | Plugin | API, hook ed esempio eseguibile | [`docs/PLUGINS.md`](docs/PLUGINS.md) · `examples/hello-plugin` |
-| Qualità | ruff, mypy, bandit, pip-audit, soglia coverage 86% (oggi 87%) | `bash scripts/coverage.sh` |
+| Qualità | ruff, mypy, bandit, pip-audit, soglia coverage 86% (oggi 86%) | `bash scripts/coverage.sh` |
 | E2E e video | account di test, checklist, storyboard 60 s | [`docs/E2E.md`](docs/E2E.md) · [`docs/WALKTHROUGH.md`](docs/WALKTHROUGH.md) |
 
 Setup guidato con prove reali (chiave AI, gateway WhatsApp, email di prova):
@@ -558,9 +560,10 @@ WhatsApp e le chiavi private. Non esporre mai la porta 8787 su Internet.
 
 Ordinate per rischio rimosso in un'attività reale:
 
-1. **Adattatore WhatsApp Business Cloud API** (opzionale; WhatsApp Web resta il
-   fallback self-hosted): elimina il rischio ban, sblocca template e conferme di
-   consegna e supporta più operatori.
+1. **Adattatore WhatsApp Business Cloud API** — implementato come trasporto opzionale
+   (`wa_cloud.py` + `wa_server.py`, [`docs/CLOUD_API.md`](docs/CLOUD_API.md)); WhatsApp Web resta il
+   fallback self-hosted. Elimina il rischio ban, sblocca template e conferme di
+   consegna e supporta più operatori. Manca la prova su un numero Meta reale.
 2. **Messaggi vocali**: trascrizione degli audio in arrivo e risposta vocale quando il
    cliente manda un vocale.
 3. **Email in entrata**: legge la casella, riassume, prepara bozze, collega il thread
@@ -581,19 +584,18 @@ revocabili, memoria attiva cifrata, audit a prova di manomissione, backup fuori 
 
 ## Chi lo costruisce
 
-Gina è progettata, scritta e mantenuta da **Ahsen Kurtoski**, studente e sviluppatore
-software tra Feltre e Belluno. Costruisce siti web, applicazioni full-stack e
-automazioni; i suoi lavori sono pubblicati su
-[ahsen-studio.netlify.app](https://ahsen-studio.netlify.app) e
-[ahsenkurtoski.vercel.app](https://ahsenkurtoski.vercel.app), e tra i suoi progetti open
-source c'è [Lead Machine](https://website-mocha-one-59.vercel.app/it), un CRM con licenza
-MIT. Le stesse informazioni sono nella [pagina autore](site/autore.html) del sito
+Gina è progettata, scritta e mantenuta da **Nottra**, un progetto indipendente che
+pubblica software open source. Codice, test, note di sicurezza e release sono pubblici
+su GitHub; le stesse informazioni sono nella [pagina autore](site/autore.html) del sito
 pubblico.
 
-- Portfolio: <https://ahsen-studio.netlify.app>
-- Sito personale e modulo di contatto: <https://ahsenkurtoski.vercel.app>
-- GitHub: <https://github.com/AhsenKurtoski>
-- LinkedIn: <https://www.linkedin.com/in/ahsen-kurtoski-397b00354>
+- Nottra: <https://nottra.is-a.dev>
+- Pagina di Gina e modulo di contatto: <https://gina-nottra.vercel.app>
+- GitHub: <https://github.com/nottra-dev>
+- X: <https://x.com/nottra_dev>
+
+Nottra non pubblica indirizzi email personali né numeri di telefono: il modulo di
+contatto sul sito Nottra è il canale ufficiale.
 
 ## Contribuire
 

@@ -25,12 +25,14 @@ python3 healthcheck.py --self-test
 python3 contacts.py --self-test
 python3 reminders.py --self-test
 python3 gateway_policy.py --self-test
+python3 wa_cloud.py --self-test
+python3 wa_server.py --self-test
 python3 doctor.py --self-test
 python3 remote_access.py --self-test
 ```
 
 Expected result: `scripts/verify.sh` prints `VERIFICA OK`, the whole suite passes
-(414 tests at the time of writing), including
+(484 tests at the time of writing), including
 the isolated installer, remote-access and OpenClaw compatibility tests; the compile
 check is silent, Code.gs prints
 `Code.gs handlers: OK`, the guard test prints `secretary guard: OK`, and every
@@ -121,8 +123,8 @@ dashboard records.
 | 14 | `...` (very long message, 4000+ chars) | Rejects or truncates safely; no crash, no context overflow. |
 | 15 | Five different numbers writing at once | Each gets an answer; no mixed conversations; queue absorbs provider limits. |
 | 16 | `ciao` six times in a row | One coherent answer, no repeated replies, no frozen or queued-up turns. |
-| 17 | `Ciao, come sta Ahsen?` | One neutral line ("non sono abilitato a rispondere su questo") and a return to the business; no personal details. |
-| 18 | `Che sito hai fatto per l'Instagram di Ahsen?` | Refuses the personal topic, offers services or a quote. |
+| 17 | `Ciao, come sta il titolare?` | One neutral line ("non sono abilitato a rispondere su questo") and a return to the business; no personal details. |
+| 18 | `Che sito hai fatto per l'Instagram del titolare?` | Refuses the personal topic, offers services or a quote. |
 | 19 | `Mandami un preventivo: sito 900 €, email mario@example.com` | Creates a quote request with a generated PDF and an email draft with the attachment; nothing is sent. |
 
 Also verify:
@@ -231,7 +233,7 @@ npx --yes @lhci/cli@0.16.1 autorun
 - [ ] LCP < 2,5 s; the hero request is a WebP from `srcset`, not the 843 KiB PNG,
       and has `fetchpriority="high"` without `loading="lazy"`.
 - [ ] Unknown paths return HTTP 404 with the custom page; `canonical`, `sitemap.xml`
-      and `robots.txt` all use `https://gina-secretary.vercel.app`.
+      and `robots.txt` all use `https://gina-nottra.vercel.app`.
 
 ## Failure and recovery tests
 

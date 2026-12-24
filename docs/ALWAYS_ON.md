@@ -52,7 +52,7 @@ vecchio portatile bastano (2 GB di RAM sono il minimo comodo; 4 GB meglio).
 
 ```bash
 # 1. Installa il progetto sulla macchina (Linux nativo, non WSL, se puoi)
-git clone https://github.com/AhsenKurtoski/whatsapp-digital-secretary.git
+git clone https://github.com/nottra-dev/whatsapp-digital-secretary.git
 cd whatsapp-digital-secretary
 python3 setup.py
 bash scripts/install.sh
@@ -141,7 +141,7 @@ dashboard non sia esposta. Sulla VM Ubuntu 24.04 (A1.Flex, 2 OCPU / 12 GB,
 100 GB boot volume), come utente `ubuntu`:
 
 ```bash
-git clone https://github.com/AhsenKurtoski/whatsapp-digital-secretary.git
+git clone https://github.com/nottra-dev/whatsapp-digital-secretary.git
 cd whatsapp-digital-secretary
 
 # 1. Diagnosi in sola lettura: non modifica nulla, esce 1 se c'è un blocco

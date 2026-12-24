@@ -1,0 +1,22 @@
+[Unit]
+Description=OpenClaw Secretary WhatsApp Cloud API webhook (localhost)
+After=network-online.target openclaw-gateway.service
+Wants=openclaw-gateway.service
+
+[Service]
+Type=simple
+WorkingDirectory=%h/.openclaw/secretary
+# Solo loopback: Caddy fa da unico ingresso pubblico per /webhooks/whatsapp.
+ExecStart=/usr/bin/python3 %h/.openclaw/secretary/wa_server.py --serve --host 127.0.0.1 --port 8790
+EnvironmentFile=-%h/.openclaw/secretary/secrets.env
+Restart=always
+RestartSec=3
+Environment=PYTHONUNBUFFERED=1
+NoNewPrivileges=yes
+PrivateTmp=yes
+# Il processo è una coda HTTP: la memoria resta bassa anche con molti messaggi.
+MemoryHigh=320M
+MemoryMax=512M
+
+[Install]
+WantedBy=default.target

@@ -59,7 +59,7 @@ sullo stesso disco non protegge da guasto o ransomware.
 
 ```bash
 # 1. Prepara l'host (Python 3.11+, Node 22+, OpenClaw)
-git clone https://github.com/AhsenKurtoski/whatsapp-digital-secretary.git
+git clone https://github.com/nottra-dev/whatsapp-digital-secretary.git
 cd whatsapp-digital-secretary
 
 # 2. Metti la passphrase nella posizione attesa (o usa la variabile d'ambiente)

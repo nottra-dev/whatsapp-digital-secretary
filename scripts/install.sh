@@ -118,7 +118,7 @@ install -m 700 "$HERE/doctor.py" "$BASE/doctor.py"
 install -m 700 "$HERE/remote_access.py" "$BASE/remote_access.py"
 # Moduli della piattaforma: dashboard, MCP e plugin li importano dalla copia
 # installata, quindi devono essere presenti con i permessi privati.
-for module in lead_intel memory cache identity quotas router webhooks stats \
+for module in lead_intel memory cache identity quotas router webhooks wa_cloud wa_server stats \
               conversations gdpr backup live; do
   install -m 700 "$HERE/$module.py" "$BASE/$module.py"
 done
@@ -143,7 +143,8 @@ for unit in openclaw-dashboard.service openclaw-watchdog.service openclaw-watchd
             openclaw-secretary-monitor.service openclaw-secretary-monitor.timer \
             openclaw-secretary-digest.service openclaw-secretary-digest.timer \
             openclaw-secretary-health.service openclaw-secretary-health.timer \
-            openclaw-secretary-reminders.service openclaw-secretary-reminders.timer; do
+            openclaw-secretary-reminders.service openclaw-secretary-reminders.timer \
+            openclaw-wa-webhook.service; do
   install -m 644 "$HERE/systemd/$unit" "$UNIT_DIR/$unit"
 done
 install -m 644 "$HERE/systemd/gateway-secrets.conf" "$DROPIN/secretary.conf"
@@ -222,6 +223,21 @@ if [ "$OC_INSTALL_ALLOWED" = 1 ]; then
   fi
 fi
 
+# --- WhatsApp Cloud API ufficiale (opzionale) -------------------------------
+# Si attiva solo se le credenziali sono già in secrets.env: chi usa WhatsApp Web
+# non deve ritrovarsi un endpoint HTTP in più né un servizio che fallisce al boot.
+# Va fatto PRIMA del riavvio del gateway, altrimenti l'endpoint appena acceso
+# resterebbe spento nel processo già in esecuzione.
+CLOUD_ENABLED=0
+if "$PYTHON" "$BASE/wa_server.py" --check >/dev/null 2>&1; then
+  if "$PYTHON" "$BASE/wa_server.py" --enable-chat-api >/dev/null 2>&1; then
+    CLOUD_ENABLED=1
+  else
+    echo "warning: /v1/chat/completions è disabilitato in openclaw.json; il webhook non può parlare con l'agente." >&2
+    echo "warning: abilitalo con: openclaw config set 'gateway.http.endpoints.chatCompletions.enabled' true" >&2
+  fi
+fi
+
 # Riavvia il gateway per caricare i drop-in e la nuova allowlist dei tool; è
 # normale che WhatsApp impieghi qualche decina di secondi a riconnettersi.
 # Un riavvio fallito NON va ignorato: il bot resterebbe in esecuzione con la
@@ -266,6 +282,20 @@ case "$gateway_tools" in
     echo "Il bot direbbe al cliente che il preventivo non è disponibile. Correggi con: python3 $BASE/approval_setup.py && systemctl --user restart openclaw-gateway.service" >&2
     ;;
 esac
+
+# Il webhook parte dopo il gateway: durante il riavvio non deve ricevere
+# messaggi che finirebbero subito nella riga di cortesia.
+if [ "$CLOUD_ENABLED" = 1 ]; then
+  systemctl --user enable openclaw-wa-webhook.service >/dev/null 2>&1 || true
+  if systemctl --user restart openclaw-wa-webhook.service; then
+    echo "webhook Cloud API: http://127.0.0.1:8790/webhooks/whatsapp (pubblico via Caddy)"
+  else
+    echo "warning: openclaw-wa-webhook.service non parte; controlla: journalctl --user -u openclaw-wa-webhook.service" >&2
+  fi
+else
+  systemctl --user disable --now openclaw-wa-webhook.service >/dev/null 2>&1 || true
+  echo "nota: WhatsApp Cloud API non configurata; il canale WhatsApp Web resta invariato (docs/CLOUD_API.md)."
+fi
 
 for _ in $(seq 1 30); do
   if curl -fsS -o /dev/null "http://127.0.0.1:$DASHBOARD_PORT/" 2>/dev/null; then break; fi

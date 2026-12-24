@@ -264,8 +264,14 @@ def audit(directory: Path) -> dict:
         if not ga:
             report.warn("GA4 non configurato: nessun dato analytics finché non imposti ga4_measurement_id")
 
-    if "Ahsen Kurtoski" not in (directory / "index.html").read_text(encoding="utf-8"):
-        report.warn("index.html: il nome dell'autore non compare nella pagina")
+    site_config = directory.parent / "config.json"
+    owner = "Nottra"
+    try:
+        owner = str(json.loads(Path(site_config).read_text(encoding="utf-8")).get("owner_name") or owner)
+    except Exception:
+        pass
+    if owner and owner not in (directory / "index.html").read_text(encoding="utf-8"):
+        report.warn("index.html: il nome del progetto non compare nella pagina")
 
     return {
         "ok": not report.errors,
@@ -283,9 +289,9 @@ def self_test() -> int:
         config = {
             "base_url": "https://example.com",
             "site_name": "Gina Test",
-            "owner_name": "Ahsen Kurtoski",
-            "owner_url": "https://github.com/AhsenKurtoski",
-            "repo_url": "https://github.com/AhsenKurtoski/whatsapp-digital-secretary",
+            "owner_name": "Nottra",
+            "owner_url": "https://nottra.is-a.dev",
+            "repo_url": "https://github.com/nottra-dev/whatsapp-digital-secretary",
             "description": "Segreteria digitale WhatsApp self-hosted con approvazione umana e dashboard privata.",
             "analytics": {"ga4_measurement_id": "", "cloudflare_token": ""},
             "verification": {"google": "", "bing": "", "yandex": ""},

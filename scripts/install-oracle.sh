@@ -15,7 +15,7 @@
 #          --bot-name, --city, --hours, --timezone, --google-account, --services
 set -uo pipefail
 
-REPO_URL="https://github.com/AhsenKurtoski/whatsapp-digital-secretary.git"
+REPO_URL="https://github.com/nottra-dev/whatsapp-digital-secretary.git"
 REPO_DIR="${REPO_DIR:-$HOME/whatsapp-digital-secretary}"
 MODE=""
 ASSUME_YES=0

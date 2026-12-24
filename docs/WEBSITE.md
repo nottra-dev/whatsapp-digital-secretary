@@ -3,7 +3,7 @@
 La dashboard della segreteria è **privata** e ascolta solo su `127.0.0.1`: non va
 pubblicata, indicizzata o esposta. Il sito pubblico è un progetto separato, nella
 cartella [`site/`](../site), pensato per far trovare l'autore e il progetto quando
-qualcuno cerca **Ahsen Kurtoski** o **Gina WhatsApp secretary**.
+qualcuno cerca **Gina WhatsApp secretary** o **Nottra**.
 
 `site/` contiene i template e la configurazione; `site_build.py` genera la cartella
 pronta da pubblicare; `seo_audit.py` è il controllo automatico che blocca una
@@ -35,7 +35,7 @@ site/dist/
     ├── dashboard-1080.webp # versione precaricata su mobile
     ├── dashboard-1440.webp
     ├── og.jpg              # anteprima social 1200×917 JPEG (~96 KiB)
-    └── ahsen-studio-og.jpg # card 1200×630 del sito Segretaria Ahsen su GitHub Pages
+    └── nottra-og.jpg # card 1200×630 condivisa con il sito Nottra
 ```
 
 L'immagine hero è servita in WebP a quattro larghezze con `srcset`/`sizes`,
@@ -50,8 +50,8 @@ dallo screenshot reale:
 python3 -c "from PIL import Image; im = Image.open('docs/screenshot-dashboard.png').convert('RGB'); w = 1200; im = im.resize((w, round(w * im.height / im.width)), Image.LANCZOS); im.save('site/assets/og.jpg', 'JPEG', quality=82, optimize=True, progressive=True)"
 ```
 
-Il build pubblica anche `assets/ahsen-studio-og.jpg`, la card 1200×630 usata come
-`og:image` dal sito pubblico di Ahsen-Studio su GitHub Pages: l'API di manutenzione di
+Il build pubblica anche `assets/nottra-og.jpg`, la card 1200×630 usata come
+`og:image` dal sito pubblico di Nottra su GitHub Pages: l'API di manutenzione di
 quel repository non accetta binari, quindi l'immagine è servita da questo deployment
 con il content-type corretto.
 
@@ -74,8 +74,8 @@ Modifica [`site/config.json`](../site/config.json):
 
 | Campo | Obbligatorio | Cosa mettere |
 | --- | --- | --- |
-| `base_url` | sì | Il dominio reale, es. `https://ahsenkurtoski.it` (senza slash finale). |
-| `owner_name` | sì | `Ahsen Kurtoski`. |
+| `base_url` | sì | Il dominio reale, es. `https://gina-nottra.vercel.app` (senza slash finale). |
+| `owner_name` | sì | `Nottra`. |
 | `owner_url` | sì | Profilo GitHub o sito personale. |
 | `repo_url` | sì | Repository pubblico del progetto. |
 | `description` | sì | Descrizione di 50–165 caratteri, usata anche come meta description. |
@@ -183,19 +183,19 @@ non viene mai inclusa.
 - Vercel legge gli header dal [`vercel.json`](../vercel.json) nella root del
   repository, non da quello dentro la cartella generata: il test
   `test_vercel_manifest_matches_the_build` impedisce che i due divergano.
-- `base_url` è `https://gina-secretary.vercel.app`, quindi canonical, sitemap e
+- `base_url` è `https://gina-nottra.vercel.app`, quindi canonical, sitemap e
   `robots.txt` puntano già al dominio definitivo.
 - Auto-deploy attivo su `main`: `vercel.json` dichiara `git.deploymentEnabled.main:
   true` e ogni push crea un deployment di produzione promosso su
-  `gina-secretary.vercel.app` (verificato il 19/11/2026 con `4c71e47`, READY e alias
+  `gina-nottra.vercel.app` (verificato il 19/11/2026 con `4c71e47`, READY e alias
   assegnato quattro secondi dopo il push).
 - Il progetto Vercel è separato dalla dashboard: non pubblicare mai la porta 8787.
 
 Verifica dopo il deploy:
 
 ```bash
-curl -sSI https://gina-secretary.vercel.app/ | grep -Ei 'content-security|strict-transport|x-content|x-frame|referrer|permissions'
-curl -sS https://gina-secretary.vercel.app/sitemap.xml
+curl -sSI https://gina-nottra.vercel.app/ | grep -Ei 'content-security|strict-transport|x-content|x-frame|referrer|permissions'
+curl -sS https://gina-nottra.vercel.app/sitemap.xml
 ```
 
 ### GitHub Pages

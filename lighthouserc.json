@@ -2,9 +2,9 @@
   "ci": {
     "collect": {
       "url": [
-        "https://gina-secretary.vercel.app/",
-        "https://gina-secretary.vercel.app/privacy.html",
-        "https://gina-secretary.vercel.app/termini.html"
+        "https://gina-nottra.vercel.app/",
+        "https://gina-nottra.vercel.app/privacy.html",
+        "https://gina-nottra.vercel.app/termini.html"
       ],
       "numberOfRuns": 3,
       "settings": {

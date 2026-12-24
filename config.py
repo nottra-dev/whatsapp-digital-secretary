@@ -56,6 +56,26 @@ DEFAULTS: dict[str, object] = {
     "reminder_min_age_minutes": 30,
 }
 
+# Nomi delle credenziali, unica fonte di verità per setup.py, doctor.py,
+# secrets.env.example e i trasporti. Il primo nome è quello canonico; gli
+# altri restano accettati per compatibilità con installazioni esistenti.
+WHATSAPP_SECRETS: dict[str, tuple[str, ...]] = {
+    "token": ("WHATSAPP_CLOUD_TOKEN", "WHATSAPP_TOKEN"),
+    "phone_id": ("WHATSAPP_PHONE_NUMBER_ID", "WHATSAPP_PHONE_ID"),
+    "app_secret": ("WHATSAPP_APP_SECRET",),
+    "verify_token": ("WHATSAPP_VERIFY_TOKEN",),
+    "waba_id": ("WHATSAPP_WABA_ID",),
+}
+WHATSAPP_REQUIRED = ("token", "phone_id", "app_secret", "verify_token")
+TELEGRAM_SECRETS = ("TELEGRAM_BOT_TOKEN", "TELEGRAM_OWNER_CHAT_ID")
+
+
+def whatsapp_secret_names(required_only: bool = False) -> list[str]:
+    """Nomi canonici da scrivere nei template e controllare in doctor."""
+    fields = WHATSAPP_REQUIRED if required_only else tuple(WHATSAPP_SECRETS)
+    return [WHATSAPP_SECRETS[field][0] for field in fields]
+
+
 _ENV_KEYS = {
     "business_name": "BUSINESS_NAME",
     "owner_name": "OWNER_NAME",

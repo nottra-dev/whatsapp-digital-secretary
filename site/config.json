@@ -1,9 +1,9 @@
 {
-  "base_url": "https://gina-secretary.vercel.app",
+  "base_url": "https://gina-nottra.vercel.app",
   "site_name": "Gina — WhatsApp Digital Secretary",
-  "owner_name": "Ahsen Kurtoski",
-  "owner_url": "https://github.com/AhsenKurtoski",
-  "repo_url": "https://github.com/AhsenKurtoski/whatsapp-digital-secretary",
+  "owner_name": "Nottra",
+  "owner_url": "https://nottra.is-a.dev",
+  "repo_url": "https://github.com/nottra-dev/whatsapp-digital-secretary",
   "description": "Segreteria digitale WhatsApp self-hosted per aziende: risponde ai clienti e prepara preventivi PDF, con ogni invio all'approvazione del titolare.",
   "locale": "it_IT",
   "language": "it",
@@ -16,5 +16,5 @@
     "bing": "",
     "yandex": ""
   },
-  "security_txt_contact": "https://github.com/AhsenKurtoski/whatsapp-digital-secretary/security/advisories/new"
+  "security_txt_contact": "https://github.com/nottra-dev/whatsapp-digital-secretary/security/advisories/new"
 }

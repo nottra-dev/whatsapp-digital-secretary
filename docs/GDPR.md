@@ -91,7 +91,7 @@ restano e dove sono.
 - Token utente salvati come SHA-256, ruoli admin/operatore/lettura.
 - Backup cifrati AES-256-GCM (scrypt), chiave separata in `backup.key` (0600).
 - Audit per utente di approvazioni, handoff, utenti, webhook e cancellazioni.
-- Webhook firmati HMAC-SHA256, solo HTTPS.
+- Webhook firmati HMAC-SHA256 con timestamp firmato e finestra anti-replay, solo HTTPS.
 - Nessun dato cliente nei log applicativi: i transcript sono redatti.
 
 ## DPA (template)

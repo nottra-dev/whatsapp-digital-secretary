@@ -71,7 +71,7 @@ button,input,textarea,select{font:inherit}
 .btn.ghost{background:transparent}
 .btn.danger{color:#ffe4e6;border-color:rgba(251,113,133,.34)}
 .btn:disabled{opacity:.5;cursor:not-allowed;transform:none;box-shadow:none}
-.tabs{display:flex;gap:5px;padding:6px;border:1px solid var(--stroke);background:rgba(6,18,29,.55);border-radius:16px;margin-bottom:18px;overflow:auto;backdrop-filter:blur(18px)}
+.tabs{display:flex;gap:5px;padding:6px;border:1px solid var(--stroke);background:rgba(6,18,29,.55);border-radius:16px;margin-bottom:18px;flex-wrap:wrap;overflow:visible;backdrop-filter:blur(18px)}
 .tab{border:0;background:transparent;color:var(--muted);padding:10px 14px;border-radius:11px;cursor:pointer;font-weight:680;font-size:12.8px;white-space:nowrap;transition:.16s}
 .tab:hover{color:var(--text);background:rgba(255,255,255,.04)}
 .tab.active{color:#06131c;background:linear-gradient(135deg,rgba(125,211,252,.95),rgba(94,234,212,.9));box-shadow:0 8px 22px rgba(94,234,212,.16)}
@@ -200,6 +200,24 @@ select option{background:#081420}
 .renew-step .input{flex:1;min-width:220px}
 @media (max-width:1050px){.span3,.span4,.span6{grid-column:span 6}.span5,.span7,.span8,.span12{grid-column:span 12}.metric{font-size:29px}}
 @media (max-width:680px){.span3,.span4,.span6{grid-column:span 12}.app{padding:18px 14px 44px}.brand{min-width:0}.header-right{width:100%;margin-left:0}.clock{display:none}.tabs{padding:5px;flex-wrap:wrap;overflow:visible}.tab{padding:9px 10px;flex:1 1 28%;text-align:center}.hero{padding:19px}.hero-side{width:100%}.hero-chip{flex:1}.metric{font-size:27px}.demo-email-frame{height:560px}.table-wrap:has(td.empty) table{min-width:0}.table-wrap:has(td.empty) thead{display:none}}
+
+#langSelect{width:auto;flex:0 0 auto}
+.table-wrap:focus-visible{outline:2px solid var(--sky);outline-offset:2px}
+.guide-intro{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;margin-bottom:14px}
+.guide-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:12px}
+.guide-card{border:1px solid var(--stroke);border-radius:16px;padding:15px;background:linear-gradient(145deg,rgba(18,38,58,.6),rgba(7,18,30,.48))}
+.guide-card h3{font-size:14.5px;margin:0 0 6px;letter-spacing:-.01em;text-transform:none;color:var(--text)}
+.guide-card p{margin:0 0 8px;color:var(--muted);font-size:12.8px;line-height:1.55}
+.guide-card p:last-child{margin-bottom:0}
+.guide-card .guide-use{color:var(--text);font-size:12.4px;border-top:1px solid var(--stroke);padding-top:8px}
+.guide-step{display:flex;gap:10px;align-items:flex-start;margin:0 0 10px;color:var(--muted);font-size:12.8px;line-height:1.5}
+.guide-step b{flex:0 0 24px;height:24px;border-radius:50%;display:grid;place-items:center;background:linear-gradient(135deg,var(--sky),var(--mint));color:#04120f;font-size:12px}
+@media (prefers-reduced-motion: reduce){
+  *,*::before,*::after{animation-duration:.001ms !important;animation-iteration-count:1 !important;transition-duration:.001ms !important;scroll-behavior:auto !important}
+  body::before{animation:none}
+  .dot.ok{animation:none}
+  .section{animation:none}
+}
 </style>
 <style>
   /* Accessibilità: link di salto, focus visibile, testo secondario con contrasto AA. */
@@ -231,9 +249,9 @@ select option{background:#081420}
 <a class="skip-link" href="#main">Salta al contenuto</a>
 
 <div id="login" class="login-overlay" hidden>
-  <form id="loginForm" class="login-card" autocomplete="off">
+  <form id="loginForm" class="login-card" autocomplete="off" role="dialog" aria-modal="true" aria-labelledby="loginTitle">
     <div class="logo">{{BOT_INITIAL}}</div>
-    <h2>Dashboard privata</h2>
+    <h2 id="loginTitle">Dashboard privata</h2>
     <p>Accesso riservato a {{OWNER_NAME}}. Il token è nel file <span class="mono">~/.openclaw/secretary/dashboard_token</span> sul PC.</p>
     <label class="label" for="token">Token di accesso</label>
     <input class="input" id="token" name="token" type="password" placeholder="Incolla il token locale" required autofocus>
@@ -246,7 +264,7 @@ select option{background:#081420}
 </div>
 
 <div id="app" class="app" style="display:none">
-  <div class="header">
+  <header class="header" role="banner">
     <div class="brand">
       <div class="logo">{{BOT_INITIAL}}</div>
       <div>
@@ -264,10 +282,11 @@ select option{background:#081420}
       <button class="btn ghost" id="refreshBtn" type="button">↻ Aggiorna</button>
       <a class="btn ghost" href="/logout">Esci</a>
     </div>
-  </div>
+  </header>
 
   <nav class="tabs" aria-label="Sezioni della dashboard" role="tablist">
     <button class="tab active" data-tab="overview" role="tab" aria-selected="true" aria-controls="tab-overview"><span data-i18n="nav.overview">Panoramica</span></button>
+    <button class="tab" data-tab="guide" role="tab" aria-selected="false" aria-controls="tab-guide"><span>Guida</span></button>
     <button class="tab" data-tab="health" role="tab" aria-selected="false" aria-controls="tab-health"><span data-i18n="nav.health">Health</span> <span id="healthBadge" class="chip" style="padding:2px 6px;margin-left:4px">—</span></button>
     <button class="tab" data-tab="leads" role="tab" aria-selected="false" aria-controls="tab-leads"><span data-i18n="nav.leads">Lead</span></button>
     <button class="tab" data-tab="alerts" role="tab" aria-selected="false" aria-controls="tab-alerts"><span data-i18n="nav.alerts">Alert</span></button>
@@ -284,6 +303,45 @@ select option{background:#081420}
 
   <main id="main">
 
+    <section id="tab-guide" class="section" role="tabpanel" aria-labelledby="tab-guide-title" lang="it">
+      <div class="card">
+        <div class="section-head">
+          <h2 id="tab-guide-title">Guida semplice alla dashboard</h2>
+          <span class="chip">In italiano, senza sigle</span>
+        </div>
+        <p class="sub">Questa dashboard è il pannello di controllo della tua segreteria. Gina risponde ai clienti su WhatsApp; qui tu controlli cosa succede, approvi ciò che deve uscire e sistemi i collegamenti. Ogni scheda in alto è spiegata qui sotto: cosa fa e come si usa.</p>
+        <div class="divider"></div>
+        <h3>Come funziona in 4 passaggi</h3>
+        <div class="guide-step"><b>1</b><span>Un cliente scrive su WhatsApp. Gina legge il messaggio, guarda i dati della tua attività (servizi, orari, prezzi) e risponde nella tua lingua.</span></div>
+        <div class="guide-step"><b>2</b><span>Se serve un documento, Gina lo prepara. Un preventivo in PDF, una bozza di email o una richiesta di appuntamento finiscono in attesa nella scheda Approvazioni.</span></div>
+        <div class="guide-step"><b>3</b><span>Tu controlli e decidi. Dalla dashboard leggi l'anteprima e premi Approva o Rifiuta. Niente parte senza il tuo via libera.</span></div>
+        <div class="guide-step"><b>4</b><span>La dashboard ti dice se qualcosa non va. Le schede Health e Sistema mostrano lo stato di Gina, delle chiavi, di WhatsApp e di Google.</span></div>
+        <div class="divider"></div>
+        <h3>Le schede, una per una</h3>
+        <div class="guide-grid">
+          <article class="guide-card"><h3>Panoramica</h3><p>È la prima schermata: mostra in un colpo d'occhio lo stato della segreteria, i lead di oggi, gli alert, le ultime conversazioni e il riepilogo del sistema.</p><p class="guide-use">Come si usa: controlla qui ogni mattina. Il riquadro grande in alto dice se Gina è online o in ripristino.</p></article>
+          <article class="guide-card"><h3>Health</h3><p>Esegue una scansione completa di file, servizi, chiavi e scadenze. Il punteggio indica quanti controlli sono a posto.</p><p class="guide-use">Come si usa: premi Esegui scansione completa quando qualcosa non risponde, e Riautorizza Google se Gmail o Calendar sono scaduti.</p></article>
+          <article class="guide-card"><h3>Lead</h3><p>È il registro delle persone che hanno scritto: nome, numero, messaggio, intento (preventivo, appuntamento, informazione) e punteggio di interesse.</p><p class="guide-use">Come si usa: cerca un nome o un numero per ritrovare una richiesta. Un punteggio alto merita una risposta rapida.</p></article>
+          <article class="guide-card"><h3>Alert</h3><p>Raccoglie i segnali importanti: possibili truffe, richieste di dati personali, tentativi di cambiare argomento, nuovi contatti e richieste di richiamata.</p><p class="guide-use">Come si usa: apri la scheda e leggi il dettaglio. Se un alert è già stato gestito, puoi segnarlo come inviato o ignorarlo.</p></article>
+          <article class="guide-card"><h3>Approvazioni</h3><p>È la coda delle azioni che devono uscire dall'attività: email, preventivi e appuntamenti preparati da Gina o da te. Ogni voce mostra l'anteprima e chi l'ha chiesta.</p><p class="guide-use">Come si usa: leggi l'anteprima, poi premi Approva per eseguire davvero o Rifiuta per scartare. Preventivo di prova invia un esempio completo al tuo indirizzo.</p></article>
+          <article class="guide-card"><h3>Preventivi</h3><p>Elenca i preventivi creati, con numero, cliente, totale, scadenza e stato. Da qui puoi anche crearne uno nuovo a mano, senza passare da WhatsApp.</p><p class="guide-use">Come si usa: premi Nuovo preventivo, aggiungi le voci e salva: nasce in PDF e va in approvazione. Le azioni su ogni riga permettono di vederlo, scaricarlo o duplicarlo.</p></article>
+          <article class="guide-card"><h3>Conversazioni</h3><p>Mostra i messaggi di ogni cliente con i dati personali mascherati. Puoi cercare per nome, numero o testo.</p><p class="guide-use">Come si usa: apri una riga per leggere il transcript. Premi Prendi il controllo per rispondere tu; Gina si ferma finché non premi Restituisci a Gina.</p></article>
+          <article class="guide-card"><h3>Statistiche</h3><p>Conta messaggi, lead, preventivi e conversioni degli ultimi giorni, con un grafico semplice e l'uso delle quote AI.</p><p class="guide-use">Come si usa: guarda qui per capire il volume di lavoro e quanto costa il modello. Applica modello consigliato propone la configurazione migliore per le chiavi attive.</p></article>
+          <article class="guide-card"><h3>Contatti</h3><p>È l'elenco dei clienti con l'ultimo messaggio e lo storico. Da qui puoi inviare al titolare un riepilogo o far partire i promemoria dei follow-up.</p><p class="guide-use">Come si usa: usa Riepilogo per mandarti la lista dei contatti, oppure Promemoria per controllare i follow-up in scadenza.</p></article>
+          <article class="guide-card"><h3>Chiavi</h3><p>Inserisci e provi le chiavi dei provider AI (Gemini, Groq). Le chiavi non vengono mai mostrate per intero né scritte nei log.</p><p class="guide-use">Come si usa: incolla una chiave per riga nel campo, salva e premi Testa chiavi. Una chiave rossa va sostituita o disattivata.</p></article>
+          <article class="guide-card"><h3>Connettori</h3><p>Gestisce i collegamenti verso l'esterno: Gmail, Calendar e il bridge Apps Script, oltre a WhatsApp Business e ai webhook.</p><p class="guide-use">Come si usa: controlla qui se un collegamento è attivo e premi Verifica. Se un token è scaduto, segui il pulsante di riautorizzazione.</p></article>
+          <article class="guide-card"><h3>Sicurezza</h3><p>Mostra chi accede alla dashboard, il secondo fattore (2FA), le sessioni attive, il registro delle azioni e la verifica dell'integrità.</p><p class="guide-use">Come si usa: attiva il 2FA appena puoi, revoca le sessioni che non riconosci e usa Verifica integrità per controllare il registro.</p></article>
+          <article class="guide-card"><h3>Sistema</h3><p>Lo stato tecnico: gateway, WhatsApp, monitor, watchdog, digest, uptime e ultimi eventi. Da qui puoi riavviare, caricare i log o eseguire la diagnosi.</p><p class="guide-use">Come si usa: usa Riavvia gateway se WhatsApp non risponde, Carica log per leggere gli eventi e Esegui diagnosi per un controllo guidato.</p></article>
+        </div>
+        <div class="divider"></div>
+        <h3>Tre regole d'oro</h3>
+        <p class="sub">1. Nulla esce senza di te. Email, eventi e preventivi aspettano sempre la tua approvazione.</p>
+        <p class="sub">2. Le chiavi restano tue. Non compaiono mai per intero e non vanno in chat, screenshot o repository.</p>
+        <p class="sub">3. Il token è la chiave di casa. Non condividerlo; se lo sospetti esposto, premi Esci da tutti in Sicurezza per rigenerarlo.</p>
+      </div>
+    </section>
+
+
     <section id="tab-conversations" class="section" role="tabpanel" aria-labelledby="tab-conversations-title">
       <div class="card">
         <div class="section-head">
@@ -293,7 +351,7 @@ select option{background:#081420}
         <p class="muted" data-i18n="conv.hint">Transcript WhatsApp in sola lettura. I dati personali sono mascherati; puoi prendere il controllo di una conversazione e restituirla a Gina quando vuoi.</p>
         <label class="sr-only" for="convSearch" data-i18n="conv.search">Cerca conversazione</label>
         <input class="input" id="convSearch" type="search" placeholder="Cerca nome, numero o messaggio…" data-i18n-ph="conv.search" style="max-width:360px">
-        <div class="table-wrap"><table>
+        <div class="table-wrap" tabindex="0" role="region" aria-label="Tabella conversazioni"><table>
           <thead><tr>
             <th data-i18n="conv.col.last">Ultimo messaggio</th><th data-i18n="conv.col.name">Nome</th><th data-i18n="conv.col.phone">Numero</th>
             <th data-i18n="conv.col.count">Messaggi</th><th data-i18n="conv.col.lang">Lingua</th><th data-i18n="conv.col.state">Gestione</th>
@@ -418,7 +476,7 @@ select option{background:#081420}
 
         <div class="card span7">
           <h2>Ultimi contatti</h2>
-          <div class="table-wrap"><table><thead><tr><th>Quando</th><th>Numero</th><th>Messaggio</th><th>Score</th></tr></thead><tbody id="recentLeads"></tbody></table></div>
+          <div class="table-wrap" tabindex="0" role="region" aria-label="Tabella ultimi lead"><table><thead><tr><th>Quando</th><th>Numero</th><th>Messaggio</th><th>Score</th></tr></thead><tbody id="recentLeads"></tbody></table></div>
         </div>
         <div class="card span5">
           <h2>Modello e protezioni</h2>
@@ -433,7 +491,7 @@ select option{background:#081420}
 
         <div class="card span12">
           <h2>Ultimi alert</h2>
-          <div class="table-wrap"><table><thead><tr><th>Quando</th><th>Tipo</th><th>Numero</th><th>Dettaglio</th><th>Inviato</th></tr></thead><tbody id="recentAlerts"></tbody></table></div>
+          <div class="table-wrap" tabindex="0" role="region" aria-label="Tabella ultimi alert"><table><thead><tr><th>Quando</th><th>Tipo</th><th>Numero</th><th>Dettaglio</th><th>Inviato</th></tr></thead><tbody id="recentAlerts"></tbody></table></div>
         </div>
       </div>
     </section>
@@ -461,7 +519,7 @@ select option{background:#081420}
         </div>
         <div class="card span12">
           <h2>Token e scadenze</h2>
-          <div class="table-wrap"><table><thead><tr><th>Elemento</th><th>Stato</th><th>Scadenza</th><th>Dettaglio</th></tr></thead><tbody id="healthTokens"></tbody></table></div>
+          <div class="table-wrap" tabindex="0" role="region" aria-label="Tabella token e scadenze"><table><thead><tr><th>Elemento</th><th>Stato</th><th>Scadenza</th><th>Dettaglio</th></tr></thead><tbody id="healthTokens"></tbody></table></div>
         </div>
         <div class="card span12">
           <h2>Riautorizza Google</h2>
@@ -509,7 +567,7 @@ select option{background:#081420}
             </select>
           </div>
         </div>
-        <div class="table-wrap"><table><thead><tr><th>Quando</th><th>Numero</th><th>Messaggio</th><th>Intenzione</th><th>Score</th></tr></thead><tbody id="leadsBody"></tbody></table></div>
+        <div class="table-wrap" tabindex="0" role="region" aria-label="Tabella lead"><table><thead><tr><th>Quando</th><th>Numero</th><th>Messaggio</th><th>Intenzione</th><th>Score</th></tr></thead><tbody id="leadsBody"></tbody></table></div>
       </div>
     </section>
 
@@ -524,7 +582,7 @@ select option{background:#081420}
             <option value="new">Nuovi contatti</option>
           </select>
         </div>
-        <div class="table-wrap"><table><thead><tr><th>Quando</th><th>Tipo</th><th>Numero</th><th>Dettaglio</th><th>Inviato</th></tr></thead><tbody id="alertsBody"></tbody></table></div>
+        <div class="table-wrap" tabindex="0" role="region" aria-label="Tabella alert"><table><thead><tr><th>Quando</th><th>Tipo</th><th>Numero</th><th>Dettaglio</th><th>Inviato</th></tr></thead><tbody id="alertsBody"></tbody></table></div>
       </div>
     </section>
 
@@ -579,7 +637,7 @@ select option{background:#081420}
           <div class="row" style="margin-bottom:10px">
             <input class="input" id="quoteSearch" type="search" placeholder="Cerca per numero, cliente o email…" style="max-width:360px" autocomplete="off" aria-label="Cerca preventivi">
           </div>
-          <div class="table-wrap"><table><thead><tr><th>Creato</th><th>Numero</th><th>Cliente</th><th>Totale</th><th>Scadenza</th><th>Stato</th><th>Azioni</th></tr></thead><tbody id="quotesBody"></tbody></table></div>
+          <div class="table-wrap" tabindex="0" role="region" aria-label="Tabella preventivi"><table><thead><tr><th>Creato</th><th>Numero</th><th>Cliente</th><th>Totale</th><th>Scadenza</th><th>Stato</th><th>Azioni</th></tr></thead><tbody id="quotesBody"></tbody></table></div>
         </div>
         <div class="card span12" id="quoteBuilderCard" hidden>
           <div class="row" style="justify-content:space-between;align-items:flex-start;margin-bottom:10px">
@@ -657,12 +715,12 @@ select option{background:#081420}
             </div>
           </div>
           <div class="chips" id="contactsCounts" style="margin-bottom:12px"></div>
-          <div class="table-wrap"><table><thead><tr><th>Ultimo contatto</th><th>Nome</th><th>Numero</th><th>Msg in/out</th><th>Intento</th><th>Score</th><th>Ultimo messaggio</th></tr></thead><tbody id="contactsBody"></tbody></table></div>
+          <div class="table-wrap" tabindex="0" role="region" aria-label="Tabella contatti"><table><thead><tr><th>Ultimo contatto</th><th>Nome</th><th>Numero</th><th>Msg in/out</th><th>Intento</th><th>Score</th><th>Ultimo messaggio</th></tr></thead><tbody id="contactsBody"></tbody></table></div>
         </div>
         <div class="card span12">
           <h2>Riepilogo pronto per WhatsApp</h2>
           <div class="sub" style="margin-bottom:10px">Questo è il testo che ricevi sul tuo numero: contatti, messaggi, richieste aperte e ultima richiesta di ciascuno.</div>
-          <pre class="pre" id="contactsSummary">Nessun riepilogo disponibile.</pre>
+          <pre class="pre" id="contactsSummary" tabindex="0">Nessun riepilogo disponibile.</pre>
         </div>
       </div>
     </section>
@@ -812,7 +870,7 @@ select option{background:#081420}
             <button class="btn" id="verifyAuditBtn" type="button">Verifica integrità</button>
           </div>
           <p class="sub" id="auditIntegrity" role="status" aria-live="polite">La catena di hash è verificabile in locale, senza rete.</p>
-          <pre class="pre" id="auditBox">Premi “Carica audit”.</pre>
+          <pre class="pre" id="auditBox" tabindex="0">Premi “Carica audit”.</pre>
         </div>
         <div class="card span12">
           <h2>Protezioni del bot</h2>
@@ -855,7 +913,7 @@ select option{background:#081420}
             <button class="btn" id="logsBtn" type="button">Carica log</button>
           </div>
           <p class="sub">Il riavvio è rapido e non cancella lead, alert o configurazione. Il monitor controlla subito nuovi messaggi e truffe.</p>
-          <pre class="pre" id="logsBox">Premi “Carica log”.</pre>
+          <pre class="pre" id="logsBox" tabindex="0">Premi “Carica log”.</pre>
         </div>
         <div class="card span12">
           <div class="row" style="justify-content:space-between;margin-bottom:10px">
@@ -871,13 +929,13 @@ select option{background:#081420}
     </section>
   </main>
 
-  <div class="footer">
+  <footer class="footer" role="contentinfo">
     <span><span id="footerOwner" data-bot="{{BOT_NAME}}" data-owner="{{OWNER_NAME}}">{{BOT_NAME}} di {{OWNER_NAME}} · solo localhost</span> · <span id="footerDate">—</span></span>
     <span class="mono" id="footerDash">—</span>
-  </div>
+  </footer>
 </div>
 
-<div id="toast" class="toast"></div>
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
 
 <script>
 const $ = (id) => document.getElementById(id);
@@ -1161,7 +1219,7 @@ function approvalCard(x){
     <div class="kv"><span>Richiesta</span><span>${esc(x.reason||'—')}</span></div>
     ${pdfLink}
     ${(x.type==='email'||x.type==='quote')&&p.html?`<details class="mailprev"><summary>Anteprima email HTML${isQuote?' con PDF':''}</summary><iframe title="Anteprima email" sandbox loading="lazy" srcdoc="${esc(p.html)}"></iframe></details>`:''}
-    ${body?`<pre class="pre" style="max-height:180px;margin:10px 0">${esc(body)}</pre>`:''}
+    ${body?`<pre class="pre" tabindex="0" style="max-height:180px;margin:10px 0">${esc(body)}</pre>`:''}
     ${x.status==='pending'?`<div class="row"><button class="btn primary" data-approve="${esc(x.id)}" type="button">Approva e ${x.type==='calendar'?'crea':'invia'}</button><button class="btn danger" data-reject="${esc(x.id)}" type="button">Rifiuta</button></div>`:''}
     ${x.result?`<div class="sub ok" style="margin-top:8px">${esc(x.result)}</div>`:''}
     ${x.error?`<div class="sub danger" style="margin-top:8px">${esc(x.error)}</div>`:''}
@@ -1308,7 +1366,7 @@ function openQuoteBuilder(prefill){
     if($('qNotes')) $('qNotes').value=prefill.notes||'';
   }
   $('quoteBuilderCard').hidden=false;
-  $('quoteBuilderCard').scrollIntoView({behavior:'smooth',block:'start'});
+  const calm=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches; $('quoteBuilderCard').scrollIntoView({behavior:calm?'auto':'smooth',block:'start'});
 }
 async function submitQuote(){
   const items=[...$('qItems').querySelectorAll('.quote-item')].map(row=>({

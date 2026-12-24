@@ -23,7 +23,7 @@ import shutil
 import subprocess
 from pathlib import Path
 
-REPO_URL = "https://github.com/AhsenKurtoski/whatsapp-digital-secretary.git"
+REPO_URL = "https://github.com/nottra-dev/whatsapp-digital-secretary.git"
 REPO_NAME = "whatsapp-digital-secretary"
 GATEWAY_UNIT = "openclaw-gateway.service"
 REQUIRED_TOOLS = (

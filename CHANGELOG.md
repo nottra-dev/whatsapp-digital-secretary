@@ -8,6 +8,64 @@ project adheres to [Semantic Versioning](https://semver.org/).
 
 ### Added
 
+- **Nottra brand and public identity**: the project, its site, README, CONTRIBUTING and
+  docs are credited to **Nottra** (nottra.is-a.dev, github.com/nottra-dev, X
+  nottra_dev, contact form on gina-nottra.vercel.app). Personal name, city, personal
+  email and personal profiles were removed from every tracked public file. The author
+  page is now a Nottra page; the shared social card is `assets/nottra-og.jpg`.
+- **Plain-Italian dashboard guide**: a new **Guida** tab explains the 4-step flow, all
+  13 working areas (what each does and how to use it) and three golden rules, so the
+  owner can use every function without technical terms.
+- **Accessibility and reflow fixes**: banner/contentinfo landmarks, focusable scroll
+  regions with unique names, tab bar that wraps instead of overflowing, `prefers-reduced-motion`
+  support (animations off, auto scroll), toast and login dialog exposed to screen readers.
+  Measured on the demo dashboard: 0 axe violations on all 14 tabs, 0 horizontal overflow
+  at 320/390/720 (1440 at 200% zoom)/768/1440 px, 0 console errors.
+- **Competitor comparison**: [`docs/COMPARISON.md`](docs/COMPARISON.md) (Italian and
+  English) compares Gina with ManyChat, WATI and Twilio feature by feature, with
+  measured numbers, where we win, where we lose and what is not measured. Sources are
+  the vendors' official pages read in December 2026.
+- **English Cloud API guide**: [`docs/CLOUD_API.en.md`](docs/CLOUD_API.en.md), linked
+  from the Italian guide and both READMEs.
+- **Brand and secret guard tests** (`tests/test_brand.py`): fail if a personal name,
+  city or email returns to a public file, if the MIT licence or Nottra brand disappears,
+  or if a key-like secret enters a public document.
+
+- **Public Cloud API webhook and OpenClaw wiring** (`wa_server.py`): Meta posts to
+  `/webhooks/whatsapp`; the server verifies `X-Hub-Signature-256`, acknowledges in
+  milliseconds, deduplicates `wamid` retries, queues the message and answers through
+  `wa_cloud.send_text`. Each sender gets a stable OpenClaw session
+  (`user=wa:<number>`) on the loopback `/v1/chat/completions` endpoint, enabled by
+  `--enable-chat-api` without overwriting other gateway settings. A full queue returns
+  `503` so Meta retries instead of losing the message; an agent failure sends one human
+  line, never the provider error. `systemd/openclaw-wa-webhook.service` keeps it on
+  `127.0.0.1:8790`, and `scripts/install.sh` only enables it when the credentials are
+  present. 20 tests plus `--self-test`; setup in [`docs/CLOUD_API.md`](docs/CLOUD_API.md).
+
+- **One source of truth for WhatsApp credential names**: `config.WHATSAPP_SECRETS` is
+  read by `wa_cloud.py`, rendered by `setup.py` into `secrets.env` and checked by
+  `doctor.py`, so a template, a diagnosis and the transport can no longer drift apart.
+  `doctor.py` reports the optional channel as `info`/`ok`/`warn` and never prints a value.
+
+- **WhatsApp Cloud API transport** (`wa_cloud.py`): the official Meta channel, without
+  WhatsApp Web and without QR. It verifies `X-Hub-Signature-256` on the exact body,
+  answers the `hub.challenge` handshake, parses messages/statuses defensively, deduplicates
+  `wamid` retries on a `600` file, splits text at Meta's 4,096-character limit, retries
+  429/5xx and maps Meta errors to readable reasons (`outside_window`, `token_invalid`,
+  `rate_limited`). Credentials come from `secrets.env` or the environment and are never
+  printed. 30 tests plus `--self-test`. A sender identified by an opaque BSUID is kept as
+  is instead of being turned into a fake phone number, and an absurdly long reply is
+  rejected before hitting the Graph API.
+
+- **Signed timestamp and anti-replay window for webhooks**: every delivery now carries
+  `X-Gina-Timestamp` and `X-Gina-Signature-V2: sha256=HMAC(secret, "<timestamp>.<body>")`
+  alongside the historical `X-Gina-Signature`, so an intercepted body can no longer be
+  replayed. `webhooks.verify()` enforces the 300-second `TIMESTAMP_TOLERANCE`, refuses a
+  signature it has already seen (`ReplayCache`) and never downgrades to the legacy
+  signature when a timestamp is present; `set_legacy_signature(id, False)` (CLI
+  `--legacy off --id N`) closes the transition. Tests cover an old body, a tampered
+  signature, a replay and the closed transition.
+
 - **Field check for light machines** (`scripts/lowmem_check.py`): on a real machine it
   verifies cgroup v1/v2 and the `memory` controller, `MemoryMax`/`MemoryCurrent`/`MemoryPeak`
   of every unit, OOM kills in the user journal, the real footprint against a budget, swap,
@@ -47,10 +105,9 @@ project adheres to [Semantic Versioning](https://semver.org/).
   `install.sh`, gateway restart or `approval_setup.py`). It runs from Windows PowerShell
   through `wsl.exe` and inside WSL, with `--json`, `--distro` and `--self-test`.
 - **Public author page**: `site/autore.html` collects the real, published facts about
-  Ahsen Kurtoski (student and software developer between Feltre and Belluno, the stack he
-  declares, six projects with their links) and exposes a `ProfilePage` plus a `Person`
-  with `sameAs` to the portfolio, personal site, GitHub, LinkedIn and Instagram. It is in
-  the sitemap, linked from every footer and covered by `seo_audit.py`.
+  the Nottra brand (open-source projects and official links) and exposes a `ProfilePage`
+  plus a `Person` with `sameAs` to the Nottra website, GitHub and X. It is in the
+  sitemap, linked from every footer and covered by `seo_audit.py`.
 - **Audit integrity check in the dashboard**: the Sicurezza tab has a **Verifica
   integrità** button that calls the new admin-only `GET /api/audit/verify` and reports
   entries, chained hashes, segments and the first broken row, so the hash chain can be
@@ -203,7 +260,7 @@ project adheres to [Semantic Versioning](https://semver.org/).
   examples, anchors, absolute URLs and data URIs excluded) and fails with the exact file
   and missing target instead of letting the install guide 404. It runs in
   `scripts/verify.sh`, in CI, with a self-test and five unit tests.
-- **Author credit across the public site**: "Ahsen Kurtoski" appears in the hero byline,
+- **Author credit across the public site**: "Nottra" appears in the hero byline,
   the closing CTA, the author section and the footer of the homepage, and on the privacy,
   terms and 404 pages; the structured data now declares `creator`, `copyrightHolder` and
   `maintainer`, and every indexable page has `hreflang` alternates and
@@ -258,7 +315,7 @@ project adheres to [Semantic Versioning](https://semver.org/).
 - **Automatic Vercel deployments on `main`**: `vercel.json` now declares
   `git.deploymentEnabled.main: true`. Verified with a real push (`4c71e47`): Vercel
   created a production deployment four seconds after the push, promoted it to
-  `gina-secretary.vercel.app` and no manual deploy call was needed.
+  `gina-nottra.vercel.app` and no manual deploy call was needed.
 - **Memory and quote-recall tools for Gina** (`approval_mcp.py`): `remember_fact`
   stores confirmed, redacted customer facts per WhatsApp number so they survive
   restarts and new chats; `list_quotes` lists only that customer's quotes with number,
@@ -274,7 +331,7 @@ project adheres to [Semantic Versioning](https://semver.org/).
   Google/Bing/Yandex verification tags, strict security headers (`_headers` and
   `vercel.json`) and a build that refuses empty/malformed IDs. `seo_audit.py` gates
   title, description, headings, structured data, sitemap, robots and headers; CI and
-  `scripts/verify.sh` run both. Live at <https://gina-secretary.vercel.app> (Vercel
+  `scripts/verify.sh` run both. Live at <https://gina-nottra.vercel.app> (Vercel
   project `gina-secretary`, static output in `public/`). Documented in
   `docs/WEBSITE.md`. The dashboard stays local-only and is never published.
 - **CodeQL workflow** for Python and JavaScript on push, pull request and weekly
@@ -724,6 +781,6 @@ project adheres to [Semantic Versioning](https://semver.org/).
 - Secrets stored outside the repository with `600` permissions.
 - Log redaction for phone numbers and message content.
 
-[1.0.1]: https://github.com/AhsenKurtoski/whatsapp-digital-secretary/releases/tag/v1.0.1
-[1.1.0]: https://github.com/AhsenKurtoski/whatsapp-digital-secretary/releases/tag/v1.1.0
-[1.0.0]: https://github.com/AhsenKurtoski/whatsapp-digital-secretary/releases/tag/v1.0.0
+[1.0.1]: https://github.com/nottra-dev/whatsapp-digital-secretary/releases/tag/v1.0.1
+[1.1.0]: https://github.com/nottra-dev/whatsapp-digital-secretary/releases/tag/v1.1.0
+[1.0.0]: https://github.com/nottra-dev/whatsapp-digital-secretary/releases/tag/v1.0.0

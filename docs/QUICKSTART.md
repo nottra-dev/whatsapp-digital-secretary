@@ -32,7 +32,7 @@ Apri il terminale. Se non hai `git`, installalo (`sudo apt install git` su Ubunt
 ## 3. Scaricare e configurare
 
 ```bash
-git clone https://github.com/AhsenKurtoski/whatsapp-digital-secretary.git
+git clone https://github.com/nottra-dev/whatsapp-digital-secretary.git
 cd whatsapp-digital-secretary
 python3 setup.py
 ```

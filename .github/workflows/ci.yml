@@ -98,7 +98,7 @@ jobs:
         run: >-
           mypy --config-file pyproject.toml --follow-imports=skip
           lead_intel.py memory.py cache.py identity.py quotas.py router.py
-          webhooks.py stats.py conversations.py gdpr.py backup.py setup_wizard.py
+          webhooks.py wa_cloud.py wa_server.py stats.py conversations.py gdpr.py backup.py setup_wizard.py
           site_build.py seo_audit.py
 
       - name: Bandit (medium/high)

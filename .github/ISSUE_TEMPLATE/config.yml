@@ -1,8 +1,8 @@
 blank_issues_enabled: false
 contact_links:
   - name: Security report (private)
-    url: https://github.com/AhsenKurtoski/whatsapp-digital-secretary/security/advisories/new
+    url: https://github.com/nottra-dev/whatsapp-digital-secretary/security/advisories/new
     about: Do not report vulnerabilities in a public issue.
   - name: Documentation
-    url: https://github.com/AhsenKurtoski/whatsapp-digital-secretary#readme
+    url: https://github.com/nottra-dev/whatsapp-digital-secretary#readme
     about: Installation, configuration and troubleshooting.

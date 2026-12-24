@@ -185,9 +185,18 @@ def main() -> int:
 
     secrets = base / "secrets.env"
     if not secrets.exists():
+        # I nomi vengono dalla stessa fonte usata da doctor.py e wa_cloud.py:
+        # così un template non può più divergere dal controllo.
+        whatsapp = "".join(f"# {name}=\n" for name in config.whatsapp_secret_names())
+        telegram = "".join(f"# {name}=\n" for name in config.TELEGRAM_SECRETS)
         secrets.write_text(
             "# Chiavi API: non committare questo file.\n"
-            "# GROQ_API_KEY=\n# GROQ_API_KEY_2=\n# GEMINI_API_KEY=\n",
+            "# Almeno una chiave AI (Groq primaria, Gemini pool, Groq di riserva).\n"
+            "# GROQ_API_KEY=\n# GROQ_API_KEY_2=\n# GEMINI_API_KEY=\n"
+            "#\n# WhatsApp Cloud API ufficiale (Meta), opzionale: vedi docs/CLOUD_API.md\n"
+            + whatsapp
+            + "#\n# Notifiche al titolare su Telegram, opzionale\n"
+            + telegram,
             encoding="utf-8",
         )
         os.chmod(secrets, 0o600)

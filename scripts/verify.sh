@@ -38,7 +38,8 @@ if python3 -c 'import json,sys; sys.exit(0 if json.load(open("site/config.json")
 fi
 
 for script in monitor watchdog healthcheck contacts reminders gateway_policy doctor remote_access \
-              lead_intel cache identity memory quotas router webhooks stats conversations gdpr backup live setup_wizard; do
+              lead_intel cache identity memory quotas router webhooks wa_cloud wa_server stats \
+              conversations gdpr backup live setup_wizard; do
   run python3 "$script.py" --self-test
 done
 

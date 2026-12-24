@@ -11,9 +11,9 @@ ROOT = Path(__file__).resolve().parents[1]
 CONFIG = {
     "base_url": "https://example.com",
     "site_name": "Gina Test",
-    "owner_name": "Ahsen Kurtoski",
-    "owner_url": "https://github.com/AhsenKurtoski",
-    "repo_url": "https://github.com/AhsenKurtoski/whatsapp-digital-secretary",
+    "owner_name": "Nottra",
+    "owner_url": "https://nottra.is-a.dev",
+    "repo_url": "https://github.com/nottra-dev/whatsapp-digital-secretary",
     "description": "Segreteria digitale WhatsApp self-hosted con approvazione umana e dashboard privata.",
     "analytics": {"ga4_measurement_id": "", "cloudflare_token": ""},
     "verification": {"google": "", "bing": "", "yandex": ""},
@@ -35,7 +35,7 @@ class SiteBuildTests(unittest.TestCase):
         self.assertTrue(result["ok"])
         index = (self.out / "index.html").read_text(encoding="utf-8")
         self.assertIn("https://example.com/", index)
-        self.assertIn("Ahsen Kurtoski", index)
+        self.assertIn("Nottra", index)
         self.assertIn("Person", index)
         self.assertIn("SoftwareApplication", index)
         self.assertNotIn("{{", index)
@@ -44,7 +44,7 @@ class SiteBuildTests(unittest.TestCase):
             self.assertTrue((self.out / name).is_file(), name)
         self.assertTrue((self.out / ".well-known" / "security.txt").is_file())
         self.assertTrue((self.out / "assets" / "og.jpg").is_file())
-        self.assertTrue((self.out / "assets" / "ahsen-studio-og.jpg").is_file(),
+        self.assertTrue((self.out / "assets" / "nottra-og.jpg").is_file(),
                         "la card social del sito su GitHub Pages è servita da questo deploy")
         sitemap = (self.out / "sitemap.xml").read_text(encoding="utf-8")
         self.assertIn("https://example.com/termini.html", sitemap)
@@ -135,7 +135,7 @@ class SiteBuildTests(unittest.TestCase):
     def test_author_is_credited_on_every_page(self):
         site_build.build(self.config, self.out)
         index = (self.out / "index.html").read_text(encoding="utf-8")
-        self.assertGreaterEqual(index.count("Ahsen Kurtoski"), 5,
+        self.assertGreaterEqual(index.count("Nottra"), 5,
                                 "l'autore deve comparire in più punti della home")
         self.assertIn('"creator"', index)
         self.assertIn('"copyrightHolder"', index)
@@ -145,19 +145,18 @@ class SiteBuildTests(unittest.TestCase):
             self.assertIn('rel="alternate" hreflang="it"', html, page)
         for page in ("privacy.html", "termini.html", "404.html"):
             html = (self.out / page).read_text(encoding="utf-8")
-            self.assertIn("Ahsen Kurtoski", html, page)
+            self.assertIn("Nottra", html, page)
 
     def test_author_page_is_published_and_linked_everywhere(self):
         """La pagina autore esiste, è nel sitemap e non è un'isola."""
         site_build.build(self.config, self.out)
         page = (self.out / "autore.html").read_text(encoding="utf-8")
-        for fact in ("Ahsen Kurtoski", "Feltre", "Belluno", "Lead Machine", "Locanda del Re"):
+        for fact in ("Nottra", "nottra.is-a.dev", "github.com/nottra-dev", "Lead Machine", "AXSends"):
             self.assertIn(fact, page, fact)
         self.assertIn('"@type": "ProfilePage"', page)
         self.assertIn('"@type": "Person"', page)
-        for profile in ("https://ahsen-studio.netlify.app", "https://ahsenkurtoski.vercel.app",
-                        "https://www.linkedin.com/in/ahsen-kurtoski-397b00354",
-                        "https://www.instagram.com/ahsenstudio"):
+        for profile in ("https://nottra.is-a.dev", "https://github.com/nottra-dev",
+                        "https://x.com/nottra_dev"):
             self.assertIn(profile, page, profile)
         self.assertIn('rel="me noopener"', page)
         self.assertIn("https://example.com/autore.html",
@@ -256,7 +255,7 @@ class SiteBuildTests(unittest.TestCase):
         )
         self.assertTrue(collect["url"])
         self.assertTrue(all(url.startswith("https://") for url in collect["url"]))
-        self.assertIn("https://gina-secretary.vercel.app/termini.html", collect["url"])
+        self.assertIn("https://gina-nottra.vercel.app/termini.html", collect["url"])
         self.assertEqual(len(collect["url"]), 3)
         assertions = config["ci"]["assert"]["assertions"]
         for category in ("performance", "accessibility", "best-practices", "seo"):
