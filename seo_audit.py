@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Audit the built public site: SEO, structured data, analytics and headers.
+"""Audit the built public site: SEO, structured data and headers.
 
 This is a real gate, not a checklist: errors exit non-zero and are printed with
 the page they belong to. Run it after `site_build.py` and in CI.
@@ -13,7 +13,6 @@ from __future__ import annotations
 
 import argparse
 import json
-import re
 import tempfile
 from html.parser import HTMLParser
 from pathlib import Path
@@ -27,7 +26,6 @@ REQUIRED_HEADERS = (
     "Referrer-Policy",
     "Permissions-Policy",
 )
-GA_RE = re.compile(r"^G-[A-Z0-9]{4,20}$")
 
 
 class PageParser(HTMLParser):
@@ -252,18 +250,6 @@ def audit(directory: Path) -> dict:
             if field not in content:
                 report.error(f"security.txt: campo {field} mancante")
 
-    config = directory / "assets" / "analytics.config.js"
-    if not config.is_file():
-        report.error("assets/analytics.config.js mancante")
-    else:
-        text = config.read_text(encoding="utf-8")
-        match = re.search(r'"ga4"\s*:\s*"([^"]*)"', text)
-        ga = match.group(1) if match else ""
-        if ga and not GA_RE.match(ga):
-            report.error(f"analytics.config.js: GA4 non valido ({ga})")
-        if not ga:
-            report.warn("GA4 non configurato: nessun dato analytics finché non imposti ga4_measurement_id")
-
     site_config = directory.parent / "config.json"
     owner = "Nottra"
     try:
@@ -293,7 +279,6 @@ def self_test() -> int:
             "owner_url": "https://nottra.is-a.dev",
             "repo_url": "https://github.com/nottra-dev/whatsapp-digital-secretary",
             "description": "Segreteria digitale WhatsApp self-hosted con approvazione umana e dashboard privata.",
-            "analytics": {"ga4_measurement_id": "", "cloudflare_token": ""},
             "verification": {"google": "", "bing": "", "yandex": ""},
         }
         path = root / "config.json"
@@ -301,7 +286,7 @@ def self_test() -> int:
         site_build.build(path, root / "dist")
         report = audit(root / "dist")
         assert report["ok"], report["errors"]
-        assert report["warnings"], "senza GA4 deve esserci un avviso esplicito"
+        assert not report["warnings"], report["warnings"]
 
         broken = root / "broken"
         site_build.build(path, broken)

@@ -76,7 +76,7 @@ python3 ~/.openclaw/secretary/doctor.py --offline
 python3 ~/.openclaw/secretary/healthcheck.py --json
 ```
 
-Expected: `scripts/verify.sh` prints `VERIFICA OK`; 484 unit tests pass, including
+Expected: `scripts/verify.sh` prints `VERIFICA OK`; 485 unit tests pass, including
 the isolated installer, remote-access, OpenClaw compatibility and MCP protocol tests; every self-test prints `SELF-TEST OK`; the guard test
 prints `secretary guard: OK`; on a host with supported OpenClaw, `--check-compat`
 reports `allowed` with the expected fallback flags; the smoke test prints `SMOKE OK` (one model call for six identical
@@ -135,7 +135,7 @@ quote/email from the dashboard, plus one Calendar request. Record the date and r
 | `wa_cloud.py` | Official WhatsApp Cloud API transport: signature, handshake, parsing, dedupe, Graph API sending |
 | `wa_server.py` | Public webhook `/webhooks/whatsapp`, queue, and the bridge to the loopback OpenClaw `/v1/chat/completions`; `--check`, `--enable-chat-api`, `--self-test` (`docs/CLOUD_API.md`) |
 | `approval_mcp.py` | MCP tools: `client_brief`, `remember_fact`, `list_quotes`, `request_quote`, `request_quote_resend`, `request_email`, `request_calendar` (all actions stay approval-gated) |
-| `site/`, `site_build.py`, `seo_audit.py` | Public website: SEO, JSON-LD, GA4 consent, verification tags, security headers and the CI audit. The private dashboard is never published |
+| `site/`, `site_build.py`, `seo_audit.py` | Public website: SEO, JSON-LD, no analytics or cookies, official Nottra contacts, verification tags, security headers and the CI audit. The private dashboard is never published |
 | `gateway_policy.py` | WhatsApp debounce and `collect` queue |
 | `plugins/secretary-guard/` | Inbound burst guard, outbound dedupe and error scrubber |
 | `scripts/openclaw_compat.py` | OpenClaw version and feature probe for the installer |

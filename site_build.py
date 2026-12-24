@@ -1,10 +1,11 @@
 #!/usr/bin/env python3
-"""Build the public website with SEO, analytics and security headers.
+"""Build the public website with SEO and security headers.
 
 The dashboard is private and local-only; this site is the public presence.
-`site/config.json` holds the real domain, verification tokens and analytics
-IDs. Nothing is invented: an empty ID simply produces no tag, and the build
-stops on an invalid value instead of publishing a broken verification meta.
+`site/config.json` holds the real domain and verification tokens. Nothing is
+invented: an empty token simply produces no tag, and the build stops on an
+invalid value instead of publishing a broken verification meta. The site has
+no analytics, no cookies and no third-party scripts.
 
 Usage:
     python3 site_build.py --config site/config.json --out site/dist
@@ -27,10 +28,7 @@ DEFAULT_CONFIG = DEFAULT_TEMPLATES / "config.json"
 
 CSP = (
     "default-src 'self'; "
-    "script-src 'self' https://www.googletagmanager.com https://static.cloudflareinsights.com; "
-    "connect-src 'self' https://www.google-analytics.com https://region1.google-analytics.com "
-    "https://cloudflareinsights.com; "
-    "img-src 'self' data: https://www.google-analytics.com; "
+    "script-src 'self'; connect-src 'self'; img-src 'self' data:; "
     "style-src 'self'; font-src 'self'; object-src 'none'; media-src 'none'; "
     "frame-src 'none'; worker-src 'none'; manifest-src 'self'; base-uri 'self'; "
     "form-action 'self'; frame-ancestors 'none'; upgrade-insecure-requests"
@@ -56,7 +54,6 @@ ASSET_CACHE = "public, max-age=31536000, immutable"
 TEXT_SUFFIXES = {".html", ".css", ".js", ".json", ".txt", ".xml", ".webmanifest"}
 URL_RE = re.compile(r"^https://[A-Za-z0-9.-]+(?::\d{1,5})?(?:/[A-Za-z0-9._~!$&'()*+,;=:@%/-]*)?$")
 TOKEN_RE = re.compile(r"^[A-Za-z0-9._~-]{6,160}$")
-GA_RE = re.compile(r"^G-[A-Z0-9]{4,20}$")
 CONTROL_RE = re.compile(r"[\x00-\x08\x0b\x0c\x0e-\x1f]")
 
 
@@ -131,18 +128,6 @@ def _verification_metas(config: dict) -> str:
         if token:
             tags.append(f'<meta name="{meta_name}" content="{html.escape(token, quote=True)}">')
     return "\n".join(tags)
-
-
-def _analytics_js(config: dict) -> tuple[str, dict]:
-    analytics = config.get("analytics") or {}
-    if not isinstance(analytics, dict):
-        _fail("analytics deve essere un oggetto")
-    ga = str(analytics.get("ga4_measurement_id") or "").strip()
-    if ga and not GA_RE.match(ga):
-        _fail("analytics.ga4_measurement_id non valido: deve essere G-XXXXXXXXXX")
-    cf = _token(analytics.get("cloudflare_token", ""), "analytics.cloudflare_token")
-    payload = {"ga4": ga, "cloudflare": cf, "privacyUrl": "/privacy.html"}
-    return "window.GINA_ANALYTICS = " + json.dumps(payload, ensure_ascii=False) + ";\n", payload
 
 
 def _replacements(config: dict, base_url: str) -> dict[str, str]:
@@ -248,6 +233,7 @@ def _robots(base_url: str) -> str:
 def _security_txt(base_url: str, contact: str, today: datetime, repo_url: str) -> str:
     expires = today.replace(year=today.year + 1).strftime("%Y-%m-%dT%H:%M:%S.000Z")
     return (
+        "Contact: mailto:contact@nottra.is-a.dev\n"
         f"Contact: {contact}\n"
         f"Expires: {expires}\n"
         "Preferred-Languages: it, en\n"
@@ -263,7 +249,11 @@ def build(config_path: Path, out_dir: Path, templates: Path | None = None,
     config = _read_json(config_path)
     base_url = _url(base_url_override or config.get("base_url", ""), "base_url")
     values = _replacements(config, base_url)
-    analytics_js, analytics = _analytics_js(config)
+    analytics = config.get("analytics") or {}
+    if not isinstance(analytics, dict):
+        _fail("analytics non supportato: questo sito non usa analytics")
+    if any(str(value or "").strip() for value in analytics.values()):
+        _fail("analytics non supportato: questo sito non usa analytics")
 
     if out_dir.exists():
         shutil.rmtree(out_dir)
@@ -278,7 +268,7 @@ def build(config_path: Path, out_dir: Path, templates: Path | None = None,
         (out_dir / page).write_text(rendered, encoding="utf-8")
 
     for asset in (
-        "style.css", "app.js", "analytics.js", "favicon.svg", "og.jpg", "nottra-og.jpg",
+        "style.css", "favicon.svg", "og.jpg", "nottra-og.jpg",
         "dashboard-480.webp", "dashboard-720.webp", "dashboard-1080.webp", "dashboard-1440.webp",
     ):
         source = templates / "assets" / asset
@@ -286,7 +276,6 @@ def build(config_path: Path, out_dir: Path, templates: Path | None = None,
             _fail(f"asset mancante: {source}")
         shutil.copy2(source, out_dir / "assets" / asset)
     shutil.copy2(templates / "manifest.json", out_dir / "manifest.json")
-    (out_dir / "assets" / "analytics.config.js").write_text(analytics_js, encoding="utf-8")
 
     today = datetime.now(UTC)
     (out_dir / "sitemap.xml").write_text(_sitemap(base_url, today.date().isoformat()), encoding="utf-8")
@@ -313,7 +302,6 @@ def build(config_path: Path, out_dir: Path, templates: Path | None = None,
         "out": str(out_dir),
         "base_url": base_url,
         "pages": len(PAGES),
-        "analytics": analytics,
         "headers": len(SECURITY_HEADERS),
     }
 
@@ -328,7 +316,6 @@ def self_test() -> int:
             "owner_url": "https://nottra.is-a.dev",
             "repo_url": "https://github.com/nottra-dev/whatsapp-digital-secretary",
             "description": "Segreteria digitale WhatsApp self-hosted con approvazione umana e dashboard privata.",
-            "analytics": {"ga4_measurement_id": "G-TEST12345", "cloudflare_token": ""},
             "verification": {"google": "google-token-123", "bing": "BING123456", "yandex": ""},
             "security_txt_contact": "https://github.com/nottra-dev/whatsapp-digital-secretary/security/advisories/new",
         }
@@ -336,7 +323,8 @@ def self_test() -> int:
         path.write_text(json.dumps(config), encoding="utf-8")
         result = build(path, root / "dist")
         index = (root / "dist" / "index.html").read_text(encoding="utf-8")
-        assert "G-TEST12345" in (root / "dist" / "assets" / "analytics.config.js").read_text(encoding="utf-8")
+        assert not (root / "dist" / "assets" / "analytics.config.js").exists()
+        assert not (root / "dist" / "assets" / "app.js").exists()
         assert 'name="google-site-verification"' in index
         assert 'name="msvalidate.01"' in index
         assert "https://example.com/" in index
@@ -365,8 +353,7 @@ def main() -> int:
     result = build(Path(args.config), Path(args.out), base_url_override=args.base_url)
     print(
         f"SITO OK: {result['pages']} pagine in {result['out']} · "
-        f"base {result['base_url']} · analytics "
-        f"{'GA4' if result['analytics'].get('ga4') else 'nessuna'}"
+        f"base {result['base_url']} · nessun analytics"
     )
     return 0
 

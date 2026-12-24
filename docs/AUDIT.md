@@ -122,7 +122,7 @@ funzionare durante la transizione. |
 | Guida in italiano semplice nella dashboard | **Sì** | scheda **Guida**: flusso in 4 passaggi, 13 schede "cosa fa / come si usa", 3 regole d'oro; test in `test_dashboard_a11y.py` |
 | Accessibilità dashboard (axe-core 4.10.2) | **Sì, misurato** | 0 violazioni su 14 schede a 1440 px, dashboard demo con dati finti; console 0 errori/warning; `prefers-reduced-motion` verificato (animazioni `none`) |
 | Reflow e zoom | **Sì, misurato** | 0 overflow orizzontale a 320, 390, 720 (1440 a zoom 200%), 768, 1440 px su tutte le 14 schede; tabelle larghe dentro contenitori scorrevoli raggiungibili da tastiera |
-| Test, lint, tipi, coverage | **Sì, misurato** | 484 test unitari verdi; ruff e mypy puliti; coverage 86% (gate 86%) |
+| Test, lint, tipi, coverage | **Sì, misurato** | 485 test unitari verdi; ruff e mypy puliti; coverage 86% (gate 86%) |
 | Confronto con ManyChat, WATI, Twilio | **Sì** | [`docs/COMPARISON.md`](COMPARISON.md) in italiano e inglese, con fonti ufficiali, numeri misurati e voci "non misurato" |
 | Documentazione bilingue | **Parziale** | README e README.it completi; Cloud API in italiano e inglese; le altre guide restano in italiano |
 | Email professionale Nottra | **No, per scelta** | Nottra non pubblica indirizzi email: il canale ufficiale è il modulo di contatto. Un indirizzo dedicato (es. dominio Nottra) richiede che il titolare lo attivi |

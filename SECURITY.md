@@ -1,5 +1,7 @@
 # Security Policy
 
+Gina is part of the **Nottra** ecosystem. The official security and general contact is **contact@nottra.is-a.dev**; privacy requests go to **privacy@nottra.is-a.dev**.
+
 ## Supported versions
 
 | Version | Supported |
@@ -10,7 +12,8 @@
 
 Please **do not open a public issue** for a security problem. Send a private report to
 the maintainers through the repository's *Security → Report a vulnerability* tab
-(GitHub private vulnerability reporting). Include:
+(GitHub private vulnerability reporting) or by email to **contact@nottra.is-a.dev**
+with `[security]` in the subject. Include:
 
 - affected version and file;
 - steps to reproduce;
@@ -94,6 +97,8 @@ This project runs on a personal computer or a private VPS. It is designed to pro
   category data.
 - Publish a privacy notice for your customers and define a retention period. This
   repository does not provide legal advice.
+- Privacy and data requests for the Nottra project go to **privacy@nottra.is-a.dev**;
+  general contact goes to **contact@nottra.is-a.dev**.
 
 ## Known limitations
 

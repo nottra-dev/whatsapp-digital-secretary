@@ -1,4 +1,4 @@
-"""Sito pubblico: build SEO, verifica Google/Bing, analytics e security headers."""
+"""Sito pubblico: build SEO, verifica Google/Bing, nessun analytics e security headers."""
 import json
 import tempfile
 import unittest
@@ -15,7 +15,6 @@ CONFIG = {
     "owner_url": "https://nottra.is-a.dev",
     "repo_url": "https://github.com/nottra-dev/whatsapp-digital-secretary",
     "description": "Segreteria digitale WhatsApp self-hosted con approvazione umana e dashboard privata.",
-    "analytics": {"ga4_measurement_id": "", "cloudflare_token": ""},
     "verification": {"google": "", "bing": "", "yandex": ""},
 }
 
@@ -67,23 +66,23 @@ class SiteBuildTests(unittest.TestCase):
         self.assertIn('name="msvalidate.01" content="BING123456"', index)
         self.assertIn('name="yandex-verification" content="yandex-token"', index)
 
-    def test_analytics_is_opt_in_and_validated(self):
+    def test_no_analytics_or_consent_scripts_are_published(self):
         site_build.build(self.config, self.out)
-        config = (self.out / "assets" / "analytics.config.js").read_text(encoding="utf-8")
-        self.assertIn('"ga4": ""', config)
-        data = json.loads(self.config.read_text(encoding="utf-8"))
-        data["analytics"]["ga4_measurement_id"] = "G-TEST12345"
-        self.write(data)
-        site_build.build(self.config, self.out)
-        config = (self.out / "assets" / "analytics.config.js").read_text(encoding="utf-8")
-        self.assertIn("G-TEST12345", config)
-        index = (self.out / "index.html").read_text(encoding="utf-8")
-        self.assertIn("analytics.js", index)
-        self.assertNotIn("gtag(", index, "lo snippet GA deve essere esterno, non inline")
+        for name in ("analytics.config.js", "analytics.js", "app.js"):
+            self.assertFalse((self.out / "assets" / name).exists(), name)
+        for page in ("index.html", "privacy.html", "termini.html", "autore.html", "404.html"):
+            html = (self.out / page).read_text(encoding="utf-8")
+            for needle in ("analytics.js", "analytics.config.js", "app.js", "data-cookie-settings",
+                           "googletagmanager", "google-analytics", "cloudflareinsights"):
+                self.assertNotIn(needle, html, f"{page}: {needle}")
+        privacy = (self.out / "privacy.html").read_text(encoding="utf-8")
+        self.assertIn('id="cookie"', privacy)
+        self.assertIn("Nessun cookie", privacy)
+        self.assertIn("privacy@nottra.is-a.dev", privacy)
 
-    def test_invalid_ga_id_stops_the_build(self):
+    def test_analytics_config_is_rejected(self):
         data = json.loads(self.config.read_text(encoding="utf-8"))
-        data["analytics"]["ga4_measurement_id"] = "UA-123"
+        data["analytics"] = {"ga4_measurement_id": "G-TEST12345"}
         self.write(data)
         with self.assertRaises(SystemExit):
             site_build.build(self.config, self.out)
@@ -206,43 +205,25 @@ class SiteBuildTests(unittest.TestCase):
         self.assertIn('content="1200"', index)
         self.assertIn('content="917"', index)
 
-    def test_consent_banner_is_revocable_and_nothing_loads_early(self):
+    def test_public_site_has_no_tracking_csp(self):
         site_build.build(self.config, self.out)
-        analytics = (self.out / "assets" / "analytics.js").read_text(encoding="utf-8")
-        self.assertIn("function load()", analytics)
-        self.assertLess(
-            analytics.index("function load()"),
-            analytics.index("document.head.appendChild"),
-            "i loader di terze parti devono nascere solo dentro load(), dopo il consenso",
-        )
-        self.assertIn('analytics_storage: "denied"', analytics)
-        app = (self.out / "assets" / "app.js").read_text(encoding="utf-8")
-        self.assertIn("data-cookie-settings", app)
-        self.assertIn("gina_consent_v1", app)
-        self.assertIn("gina_notice_v1", app, "l'avviso informativo ha una chiave separata dal consenso")
-        for page in ("index.html", "privacy.html", "termini.html"):
-            html = (self.out / page).read_text(encoding="utf-8")
-            self.assertIn("data-cookie-settings", html, page)
-            self.assertIn("analytics.js", html, page)
-        privacy = (self.out / "privacy.html").read_text(encoding="utf-8")
-        self.assertIn('id="cookie"', privacy)
-        self.assertIn("gina_consent_v1", privacy)
-        self.assertIn("gina_notice_v1", privacy)
-        self.assertIn("<code>_ga</code>", privacy)
+        headers = (self.out / "_headers").read_text(encoding="utf-8")
+        csp = next(line for line in headers.splitlines() if line.startswith("  Content-Security-Policy:"))
+        self.assertIn("default-src 'self'", csp)
+        for host in ("googletagmanager", "google-analytics", "cloudflareinsights", "https:"):
+            self.assertNotIn(host, csp)
+        self.assertIn("script-src 'self'", csp)
 
-    def test_informational_notice_without_analytics_records_no_consent(self):
-        """Senza ID analytics l'avviso informa e basta: non scrive gina_consent_v1."""
+    def test_no_consent_storage_is_referenced(self):
         site_build.build(self.config, self.out)
-        app = (self.out / "assets" / "app.js").read_text(encoding="utf-8")
-        start = app.index("function notice()")
-        body = app[start:app.index("function init()")]
-        self.assertIn("Nessun cookie di profilazione", body)
-        self.assertIn("role: \"region\"", body)
-        self.assertIn("dismissNotice()", body)
-        self.assertNotIn("apply(", body, "un avviso non è un consenso")
-        self.assertIn("gina_notice_v1", app)
-        self.assertIn("if (measurement) banner();", app)
-        self.assertIn("else notice();", app)
+        for page in ("index.html", "privacy.html", "termini.html", "autore.html"):
+            html = (self.out / page).read_text(encoding="utf-8")
+            for key in ("gina_consent_v1", "gina_notice_v1", "<code>_ga</code>"):
+                self.assertNotIn(key, html, f"{page}: {key}")
+            if page != "privacy.html":
+                self.assertNotIn("localStorage", html, page)
+            self.assertIn("ecosistema Nottra", html, page)
+            self.assertIn("contact@nottra.is-a.dev", html, page)
 
     def test_lighthouse_ci_runs_three_times_on_mobile(self):
         config = json.loads((ROOT / "lighthouserc.json").read_text(encoding="utf-8"))
@@ -284,16 +265,14 @@ class SiteBuildTests(unittest.TestCase):
         self.assertEqual(built["git"], root["git"])
 
 
-    def test_cloudflare_analytics_and_default_security_contact(self):
+    def test_default_security_contact_and_contact_email(self):
         data = json.loads(self.config.read_text(encoding="utf-8"))
-        data["analytics"]["cloudflare_token"] = "cf-token-123"
         data.pop("security_txt_contact", None)
         self.write(data)
         site_build.build(self.config, self.out)
-        config = (self.out / "assets" / "analytics.config.js").read_text(encoding="utf-8")
-        self.assertIn("cf-token-123", config)
         security = (self.out / ".well-known" / "security.txt").read_text(encoding="utf-8")
         self.assertIn("security/advisories/new", security)
+        self.assertIn("mailto:contact@nottra.is-a.dev", security)
 
     def test_invalid_values_are_rejected(self):
         for change in (
@@ -348,10 +327,10 @@ class SeoAuditTests(unittest.TestCase):
         report = seo_audit.audit(self.out)
         self.assertFalse(report["ok"])
 
-    def test_empty_analytics_is_reported_as_warning(self):
+    def test_audit_has_no_warnings(self):
         report = seo_audit.audit(self.out)
         self.assertTrue(report["ok"])
-        self.assertTrue(any("GA4" in warning for warning in report["warnings"]))
+        self.assertEqual(report["warnings"], [])
 
     def test_every_broken_signal_is_reported(self):
         index = self.read("index.html")
@@ -365,13 +344,12 @@ class SeoAuditTests(unittest.TestCase):
         for name in ("sitemap.xml", "robots.txt", "_headers", "vercel.json"):
             (self.out / name).unlink()
         (self.out / ".well-known" / "security.txt").unlink()
-        (self.out / "assets" / "analytics.config.js").unlink()
         report = seo_audit.audit(self.out)
         self.assertFalse(report["ok"])
         text = " | ".join(report["errors"])
         for expected in ("canonical", "og:title", "twitter:card", "alt", "noopener",
                          "JSON-LD", "sitemap", "robots", "_headers", "vercel.json",
-                         "security.txt", "analytics.config.js"):
+                         "security.txt"):
             self.assertIn(expected, text, expected)
         self.assertGreaterEqual(len(report["errors"]), 10)
 

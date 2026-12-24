@@ -12,7 +12,7 @@ in questo repository con i comandi indicati. Ogni voce senza misura è marcata
 
 | Misura | Valore | Come è stata ottenuta |
 | --- | --- | --- |
-| Test unitari | **484 verdi** | `python -m unittest discover -s tests` |
+| Test unitari | **485 verdi** | `python -m unittest discover -s tests` |
 | Copertura del codice | **86%** (soglia 86%) | `bash scripts/coverage.sh` |
 | Lint e tipi | **0 errori** (ruff, mypy) | `ruff check .`, `mypy` in CI |
 | Violazioni axe (WCAG) | **0** su 14 schede | axe-core 4.10.2 sulla dashboard demo, viewport 1440 px |
@@ -65,7 +65,7 @@ parte · **No** = non trovato · **Non misurato** = nessun dato comparabile.
   scatta.
 - **Dati: 100% sul computer del titolare**, memoria cifrata a riposo, dashboard solo su
   localhost. Gli altri tre sono servizi in cloud.
-- **Qualità verificabile: 484 test verdi e 86% di copertura**, più 0 violazioni axe su
+- **Qualità verificabile: 485 test verdi e 86% di copertura**, più 0 violazioni axe su
   14 schede della dashboard. I numeri degli altri prodotti non sono misurati qui.
 
 ## Dove perdiamo
@@ -120,7 +120,7 @@ Any item without a measurement is marked **not measured**.
 
 | Measure | Value | How it was obtained |
 | --- | --- | --- |
-| Unit tests | **484 passing** | `python -m unittest discover -s tests` |
+| Unit tests | **485 passing** | `python -m unittest discover -s tests` |
 | Code coverage | **86%** (gate 86%) | `bash scripts/coverage.sh` |
 | Lint and types | **0 errors** (ruff, mypy) | `ruff check .`, `mypy` in CI |
 | Axe (WCAG) violations | **0** across 14 tabs | axe-core 4.10.2 on the demo dashboard, 1440 px viewport |
@@ -172,7 +172,7 @@ Legend: **Yes** = documented by the vendor or measured here · **Partial** = onl
   and Twilio send as soon as the automation or API call fires.
 - **Data: 100% on the owner's computer**, memory encrypted at rest, dashboard on
   localhost only. The other three are cloud services.
-- **Verifiable quality: 484 passing tests and 86% coverage**, plus 0 axe violations
+- **Verifiable quality: 485 passing tests and 86% coverage**, plus 0 axe violations
   across 14 dashboard tabs. The other products' numbers are not measured here.
 
 ## Where we lose

@@ -7,10 +7,6 @@
   "description": "Segreteria digitale WhatsApp self-hosted per aziende: risponde ai clienti e prepara preventivi PDF, con ogni invio all'approvazione del titolare.",
   "locale": "it_IT",
   "language": "it",
-  "analytics": {
-    "ga4_measurement_id": "",
-    "cloudflare_token": ""
-  },
   "verification": {
     "google": "",
     "bing": "",

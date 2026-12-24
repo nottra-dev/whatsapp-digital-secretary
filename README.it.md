@@ -74,7 +74,7 @@ documenti veri. Ogni azione che esce dall'azienda passa da un'approvazione espli
 | [`docs/LOW_SPEC.md`](docs/LOW_SPEC.md) | Macchine leggere: RAM misurata, profilo `low_memory`, zram e swap, verifica sul campo con `scripts/lowmem_check.py`, nessun Docker |
 | [`docs/AUDIT.md`](docs/AUDIT.md) | Audit verificato di funzionalità, sicurezza, WhatsApp e test ancora da fare |
 | [`AI_AGENT_PROMPT.md`](AI_AGENT_PROMPT.md) | Prompt pronto da incollare a un agente AI: installa, collega e verifica tutto da solo |
-| [`docs/WEBSITE.md`](docs/WEBSITE.md) | Sito pubblico: build, audit SEO, analytics, header di sicurezza, deploy |
+| [`docs/WEBSITE.md`](docs/WEBSITE.md) | Sito pubblico: build, audit SEO, nessun analytics né cookie, header di sicurezza, deploy |
 | [`docs/TESTING.md`](docs/TESTING.md) | Controlli automatici e checklist manuale WhatsApp/dashboard/Google |
 | [`docs/E2E.md`](docs/E2E.md) | Prova end-to-end con un secondo telefono e account di test |
 | [`docs/DISASTER_RECOVERY.md`](docs/DISASTER_RECOVERY.md) | Backup cifrati, ripristino verificato, drill trimestrale |
@@ -167,13 +167,14 @@ documenti veri. Ogni azione che esce dall'azienda passa da un'approvazione espli
   `request_quote_resend` rigenera il PDF dal preventivo originale e mette in coda una
   nuova approvazione. Chi chiede “mandami di nuovo il PDF” non si sente più rispondere
   che il comando non esiste.
-- **Sito pubblico con SEO, analytics e sicurezza** — online su
+- **Sito pubblico con SEO e sicurezza, senza analytics** — online su
   <https://gina-nottra.vercel.app>. Il progetto separato [`site/`](site)
   genera una pagina pubblica reale per Gina e per Nottra, con canonical, Open
   Graph/Twitter Card, JSON-LD (`Person`, `SoftwareApplication`, `WebSite`, `FAQPage`),
-  sitemap, robots, `security.txt`, GA4 con Consent Mode v2, Cloudflare Web Analytics
-  opzionale, verifica Google/Bing/Yandex e security header. `site_build.py` rifiuta ID
-  finti o malformati e `seo_audit.py` è il gate in CI. La dashboard privata non viene
+  sitemap, robots, `security.txt`, verifica Google/Bing/Yandex e security header.
+  Il sito **non usa analytics, non usa cookie e non carica script di terze parti**:
+  la CSP consente solo `'self'` e `site_build.py` rifiuta qualsiasi configurazione
+  analytics. `seo_audit.py` è il gate in CI. La dashboard privata non viene
   mai pubblicata. Vedi [docs/WEBSITE.md](docs/WEBSITE.md). Il sito di Nottra è
   <https://nottra.is-a.dev>; questo build serve anche la card social condivisa 1200×630
   come `assets/nottra-og.jpg`.
@@ -594,8 +595,13 @@ pubblico.
 - GitHub: <https://github.com/nottra-dev>
 - X: <https://x.com/nottra_dev>
 
-Nottra non pubblica indirizzi email personali né numeri di telefono: il modulo di
-contatto sul sito Nottra è il canale ufficiale.
+Gina fa parte dell'**ecosistema Nottra**.
+
+Indirizzi email ufficiali Nottra (nessuna email personale né numero di telefono pubblicato):
+
+- Contatto generale: **contact@nottra.is-a.dev**
+- Saluti e presentazioni: **hello@nottra.is-a.dev**
+- Privacy e richieste sui dati: **privacy@nottra.is-a.dev**
 
 ## Contribuire
 

@@ -6,6 +6,20 @@ project adheres to [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Changed
+
+- **Official Nottra emails and ecosystem statement**: `contact@nottra.is-a.dev`
+  (general), `hello@nottra.is-a.dev` and `privacy@nottra.is-a.dev` (privacy) are now
+  the official contacts in both READMEs, the public site (home, author, privacy,
+  terms, 404), `security.txt`, `SECURITY.md` and `.github/CODEOWNERS`; the site and
+  READMEs state that Gina is part of the **Nottra ecosystem**. No personal email,
+  phone number or city is published.
+- **No analytics on the public site**: removed Google Analytics/Cloudflare analytics
+  support, the consent banner (`analytics.js`, `app.js`, `analytics.config.js`),
+  the GA4 warning and the third-party sources from the CSP, which now allows only
+  `'self'`. Privacy and cookie pages state that the site sets no cookie and uses no
+  storage; `site_build.py` rejects any non-empty `analytics` config.
+
 ### Added
 
 - **Nottra brand and public identity**: the project, its site, README, CONTRIBUTING and

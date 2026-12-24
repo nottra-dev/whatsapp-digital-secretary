@@ -26,9 +26,6 @@ site/dist/
 ├── manifest.json
 └── assets/
     ├── style.css
-    ├── app.js              # banner consenso + preferenze cookie revocabili
-    ├── analytics.js        # GA4 Consent Mode v2, caricato solo dopo il consenso
-    ├── analytics.config.js # ID generati dal build (mai inventati)
     ├── favicon.svg
     ├── dashboard-480.webp  # hero responsive: 480/720/1080/1440 px
     ├── dashboard-720.webp
@@ -76,29 +73,24 @@ Modifica [`site/config.json`](../site/config.json):
 | --- | --- | --- |
 | `base_url` | sì | Il dominio reale, es. `https://gina-nottra.vercel.app` (senza slash finale). |
 | `owner_name` | sì | `Nottra`. |
-| `owner_url` | sì | Profilo GitHub o sito personale. |
+| `owner_url` | sì | Sito ufficiale Nottra (`https://nottra.is-a.dev`). |
 | `repo_url` | sì | Repository pubblico del progetto. |
 | `description` | sì | Descrizione di 50–165 caratteri, usata anche come meta description. |
-| `analytics.ga4_measurement_id` | no | ID GA4 `G-XXXXXXXXXX`. Vuoto = nessun Google Analytics. |
-| `analytics.cloudflare_token` | no | Token di Cloudflare Web Analytics (senza cookie). |
 | `verification.google` | no | Token del tag HTML di Google Search Console. |
 | `verification.bing` | no | Token `msvalidate.01` di Bing Webmaster Tools. |
 | `verification.yandex` | no | Token di Yandex Webmaster. |
 | `security_txt_contact` | no | URL o email per le segnalazioni di sicurezza. |
 
-Il build **si ferma** se un ID è malformato o se `base_url` manca: non pubblica mai
-un tag di verifica sbagliato o un canonical finto. Gli ID vuoti semplicemente non
-producono tag.
+Il build **si ferma** se un ID è malformato, se `base_url` manca o se `analytics`
+contiene un valore: il sito pubblico non usa analytics. Non pubblica mai un tag di
+verifica sbagliato o un canonical finto. Gli ID vuoti semplicemente non producono tag.
 
-### Google Analytics 4
+### Nessun analytics
 
-1. Crea la proprietà in [analytics.google.com](https://analytics.google.com) con
-   l'account del titolare.
-2. Copia l'ID di misurazione `G-…` e mettilo in `analytics.ga4_measurement_id`.
-3. Il sito carica GA4 solo dopo il consenso (Consent Mode v2, `analytics_storage`
-   negato di default, IP anonimizzato, segnali pubblicitari disattivati).
-
-### Google Search Console
+Il sito non usa Google Analytics, Cloudflare Web Analytics né altri strumenti di
+misurazione: nessuno script di terze parti, nessun cookie, nessun `localStorage`.
+Il tema è una scelta esplicita per questa segreteria; per riattivare un tag servirebbe
+cambiare build, CSP, privacy e test.### Google Search Console
 
 1. Apri [search.google.com/search-console](https://search.google.com/search-console)
    e aggiungi la proprietà per dominio o per prefisso URL.
@@ -127,7 +119,7 @@ mettilo in `verification.yandex`.
 
 ### Account esterni
 
-Google Analytics, Search Console, Bing Webmaster e Yandex richiedono un account del
+Search Console, Bing Webmaster e Yandex richiedono un account del
 titolare e la verifica del dominio: non possono essere creati dal repository. Il
 codice è completo; servono solo gli ID reali in `site/config.json`.
 
@@ -141,14 +133,14 @@ python3 seo_audit.py --dir site/dist
 Output atteso:
 
 ```text
-SITO OK: 5 pagine in site/dist · base https://tuodominio.it · analytics GA4
+SITO OK: 5 pagine in site/dist · base https://tuodominio.it · nessun analytics
 SEO AUDIT OK
 ```
 
 L'audit controlla title, description, canonical, un solo `h1`, `lang`, viewport,
 Open Graph, Twitter Card, JSON-LD obbligatorio, `alt` delle immagini, sitemap,
-robots, `security.txt`, `_headers`, `vercel.json` e formato dell'ID GA4. Senza GA4
-produce un avviso esplicito, non un errore.
+robots, `security.txt`, `_headers` e `vercel.json`. Non produce avvisi: il sito non
+ha analytics da configurare.
 
 Per provare in locale senza dominio reale:
 
@@ -217,7 +209,7 @@ Header applicati da `_headers` e `vercel.json`:
 
 | Header | Valore |
 | --- | --- |
-| `Content-Security-Policy` | solo self + Google Tag Manager + Cloudflare Insights; niente inline script; `frame-src`, `worker-src`, `media-src` negati |
+| `Content-Security-Policy` | solo `'self'`; niente script inline o di terze parti; `frame-src`, `worker-src`, `media-src` negati |
 | `Strict-Transport-Security` | `max-age=63072000; includeSubDomains; preload` |
 | `X-Content-Type-Options` | `nosniff` |
 | `X-Frame-Options` | `DENY` |
@@ -227,30 +219,15 @@ Header applicati da `_headers` e `vercel.json`:
 | `Cross-Origin-Resource-Policy` | `same-origin` |
 | `X-Permitted-Cross-Domain-Policies` | `none` |
 
-In più: `security.txt` conforme a RFC 9116, nessun font o immagine da CDN esterni,
-nessun form, nessun cookie prima del consenso, analytics con IP anonimizzato.
+In più: `security.txt` conforme a RFC 9116 con contatto `contact@nottra.is-a.dev`,
+nessun font o immagine da CDN esterni, nessun form, nessun cookie e nessun analytics.
 
-### Cookie banner e consenso
+### Cookie e consenso
 
-Il sito mostra sempre un avviso cookie, con due comportamenti distinti:
-
-- **Senza analytics configurati** (oggi `analytics.ga4_measurement_id` e
-  `analytics.cloudflare_token` sono vuoti) compare un avviso informativo
-  **non bloccante**: dice che non ci sono cookie di profilazione né analytics attivi,
-  quindi non c'è nulla da accettare, e si chiude con **Ho capito**. Non viene scritto
-  `gina_consent_v1` e non viene registrato alcun consenso: la sola chiave
-  `gina_notice_v1` ricorda che l'avviso è stato chiuso. Così il banner è visibile
-  subito, senza inventare una scelta che non esiste.
-- **Con almeno un ID configurato** compare il banner di consenso vero e proprio:
-
-- Prima della scelta **nessuno script di terze parti viene caricato**: `analytics.js`
-  registra solo i default di Consent Mode v2 (`analytics_storage: denied`) e i loader
-  di Google/Cloudflare nascono dentro `load()`, chiamata solo dopo "Accetta".
-- La scelta è salvata in `localStorage` (`gina_consent_v1`, dato tecnico) e il link
-  **Cookie** nel piede di ogni pagina riapre le preferenze: revocare è facile quanto
-  accettare. Su `privacy.html` la tabella `#cookie` elenca nome, fornitore, finalità,
-  durata e se il cookie richiede consenso.
-- "Rifiuta" non riduce nulla: pagine, link e download funzionano identici.
+Il sito non usa cookie e non carica script di terze parti, quindi non mostra banner di
+consenso: non c'è nulla da accettare o rifiutare. Il link **Cookie** nel piede porta
+alla sezione `#cookie` di `privacy.html`, che spiega che non esistono cookie né storage
+locale. Per richieste privacy il contatto è `privacy@nottra.is-a.dev`.
 
 Il repository usa Dependabot, `pip-audit`, Bandit e CodeQL
 ([`.github/workflows/codeql.yml`](../.github/workflows/codeql.yml)) per il codice.

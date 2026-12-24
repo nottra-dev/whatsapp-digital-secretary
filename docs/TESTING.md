@@ -32,7 +32,7 @@ python3 remote_access.py --self-test
 ```
 
 Expected result: `scripts/verify.sh` prints `VERIFICA OK`, the whole suite passes
-(484 tests at the time of writing), including
+(485 tests at the time of writing), including
 the isolated installer, remote-access and OpenClaw compatibility tests; the compile
 check is silent, Code.gs prints
 `Code.gs handlers: OK`, the guard test prints `secretary guard: OK`, and every
@@ -182,16 +182,14 @@ python3 seo_audit.py --dir site/dist
 curl -sSI https://YOUR-DOMAIN/ | grep -Ei 'content-security|strict-transport|x-content|x-frame|referrer|permissions'
 ```
 
-- [ ] `SEO AUDIT OK` with no errors; only the GA4 warning is acceptable before the ID
-      is set.
+- [ ] `SEO AUDIT OK` with no errors and no warnings.
 - [ ] Google Search Console verifies the property and accepts `sitemap.xml`.
 - [ ] Bing Webmaster Tools verifies the meta tag and imports the sitemap.
-- [ ] With no analytics ID configured, every page shows the non-blocking
-      **Nessun cookie di profilazione** notice: it offers only "Ho capito", writes
-      `gina_notice_v1`, and never writes `gina_consent_v1` (there is no consent to give).
-- [ ] No request to `googletagmanager.com` or `cloudflareinsights.com` appears in the
-      network panel before a choice: the banner is the only consent UI, and
-      "Rifiuta" leaves the page identical.
+- [ ] The site has no analytics and sets no cookie: no banner, no request to a
+      third-party host in the network panel, no entry in `localStorage`.
+- [ ] `contact@nottra.is-a.dev`, `hello@nottra.is-a.dev` and `privacy@nottra.is-a.dev`
+      are the official contacts, and every page states that Gina is part of the
+      Nottra ecosystem.
 - [ ] `python3 demo.py --no-open` serves the dashboard with demo data; under
       **Conversazioni** the transcript panel shows a **Memoria** row with the
       customer's facts (e.g. `servizio: manutenzione mensile`), and no
@@ -204,13 +202,12 @@ curl -sSI https://YOUR-DOMAIN/ | grep -Ei 'content-security|strict-transport|x-c
       token in `dashboard_token` is new; the old token no longer works.
 - [ ] After a few messages, `memory/contacts/*.json` starts with `GINAENC1` and does not
       contain the phone number or the transcript in plain text.
-- [ ] The **Cookie** link in the footer reopens the preferences with the current
-      state, and a second choice is stored (`gina_consent_v1`); no reload is needed.
-- [ ] `/privacy.html#cookie` shows the cookie table (name, provider, purpose, duration,
-      consent required) and `/termini.html` is reachable from every footer.
-- [ ] GA4 receives a page view only after "Accetta"; "Rifiuta" sends no analytics
-      cookie and the banner does not reappear (stored preference).
-- [ ] Open Graph/Twitter preview shows the dashboard screenshot and the author's name.
+- [ ] The **Cookie** link in the footer opens `/privacy.html#cookie`, whose table states
+      that the site sets no cookie and no local storage.
+- [ ] `/termini.html` is reachable from every footer and lists the official Nottra
+      emails.
+- [ ] Open Graph/Twitter preview shows the dashboard screenshot and the Nottra brand
+      (no personal data).
       The image is `assets/og.jpg` (1200×917, ~96 KiB), not the old 843 KiB PNG.
 - [ ] `security.txt`, `robots.txt`, `sitemap.xml` and the security headers are served,
       including `X-Permitted-Cross-Domain-Policies: none`.

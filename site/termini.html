@@ -27,9 +27,6 @@
 <meta name="twitter:description" content="Licenza MIT, nessuna garanzia, marchi e link esterni: i termini d'uso del sito di Gina.">
 <meta name="twitter:image" content="{{BASE_URL}}/assets/og.jpg">
 <meta name="twitter:image:alt" content="La dashboard privata di Gina">
-<script src="{{BASE_URL}}/assets/analytics.config.js" defer></script>
-<script src="{{BASE_URL}}/assets/analytics.js" defer></script>
-<script src="{{BASE_URL}}/assets/app.js" defer></script>
 </head>
 <body>
 <a class="skip" href="#main">Salta al contenuto</a>
@@ -48,7 +45,7 @@
 <main id="main" class="legal">
   <p class="eyebrow">Condizioni</p>
   <h1>Termini d'uso</h1>
-  <p>Questo sito presenta Gina, la segreteria digitale WhatsApp self-hosted di {{OWNER_NAME}}. Navigando accetti questi termini, scritti per essere leggibili: se qualcosa non ti convince, scrivi prima di usare il progetto.</p>
+  <p>Questo sito presenta Gina, la segreteria digitale WhatsApp self-hosted di {{OWNER_NAME}}; Gina fa parte dell'ecosistema Nottra. Navigando accetti questi termini, scritti per essere leggibili: se qualcosa non ti convince, scrivi prima di usare il progetto.</p>
 
   <h2>1. Oggetto del sito</h2>
   <p>Il sito è informativo. Non vende servizi, non apre account, non riceve pagamenti e non eroga assistenza tramite moduli. Il software Gina è distribuito separatamente come progetto open source. Testi, codice e sito sono curati da Nottra.</p>
@@ -64,11 +61,11 @@
     <li>Puoi consultare, linkare e citare il sito indicando la fonte.</li>
     <li>Non puoi usare il nome Gina o il nome dell'autore per far credere che un prodotto sia ufficiale, approvato o affiliato.</li>
     <li>Non puoi caricare il sito con richieste automatiche massive, tentare di aggirare le protezioni o interferire con la disponibilità del servizio.</li>
-    <li>Le segnalazioni di vulnerabilità vanno inviate in forma privata tramite il <a href="{{SECURITY_CONTACT}}" rel="noopener">canale di sicurezza</a>, non pubblicate prima della correzione.</li>
+    <li>Le segnalazioni di vulnerabilità vanno inviate in forma privata tramite il <a href="{{SECURITY_CONTACT}}" rel="noopener">canale di sicurezza</a> o a <a href="mailto:contact@nottra.is-a.dev">contact@nottra.is-a.dev</a>, non pubblicate prima della correzione.</li>
   </ul>
 
   <h2>5. Marchi e affiliazioni</h2>
-  <p>WhatsApp e Meta sono marchi dei rispettivi titolari. Gina è un progetto indipendente: non è affiliata, approvata o sponsorizzata da WhatsApp, Meta, Google o da altri fornitori citati. I nomi dei prodotti sono usati solo per descrivere compatibilità e funzioni.</p>
+  <p>WhatsApp e Meta sono marchi dei rispettivi titolari. Gina è un progetto indipendente dell'ecosistema Nottra: non è affiliata, approvata o sponsorizzata da WhatsApp, Meta, Google o da altri fornitori citati. I nomi dei prodotti sono usati solo per descrivere compatibilità e funzioni.</p>
 
   <h2>6. Link esterni</h2>
   <p>Il sito contiene link a GitHub e ad altri siti. Non controllo quei contenuti e non rispondo di ciò che pubblicano, delle loro condizioni o del loro trattamento dei dati.</p>
@@ -77,10 +74,10 @@
   <p>Nei limiti consentiti dalla legge, non rispondo di danni indiretti o consequenziali derivanti dall'uso del sito o del software, inclusi mancati guadagni, perdita di dati o interruzioni dell'attività. Nulla in questi termini esclude diritti inderogabili dei consumatori o la responsabilità per dolo e colpa grave.</p>
 
   <h2>8. Privacy e cookie</h2>
-  <p>Il trattamento dei dati è descritto nell'<a href="{{BASE_URL}}/privacy.html">informativa privacy e cookie</a>. Prima del consenso non viene caricato alcun tag di misurazione e puoi cambiare scelta dal link <strong>Cookie</strong> nel piede di ogni pagina.</p>
+  <p>Il trattamento dei dati è descritto nell'<a href="{{BASE_URL}}/privacy.html">informativa privacy e cookie</a>. Il sito non usa analytics e non imposta cookie: per richieste privacy scrivi a <a href="mailto:privacy@nottra.is-a.dev">privacy@nottra.is-a.dev</a>, per informazioni generali a <a href="mailto:contact@nottra.is-a.dev">contact@nottra.is-a.dev</a>.</p>
 
   <h2>9. Modifiche</h2>
-  <p>Questi termini possono cambiare quando cambia il sito. La versione valida è quella pubblicata su questa pagina. Ultimo aggiornamento: {{DATE_IT}}.</p>
+  <p>Questi termini possono cambiare quando cambia il sito. La versione valida è quella pubblicata su questa pagina. Ultimo aggiornamento: {{DATE_IT}}. Contatti ufficiali: <a href="mailto:contact@nottra.is-a.dev">contact@nottra.is-a.dev</a>, <a href="mailto:hello@nottra.is-a.dev">hello@nottra.is-a.dev</a>, <a href="mailto:privacy@nottra.is-a.dev">privacy@nottra.is-a.dev</a>.</p>
 
   <h2>10. Legge applicabile</h2>
   <p>Si applica la legge italiana. Per le controversie è competente il foro del luogo di residenza o domicilio del consumatore, quando la legge lo prevede; negli altri casi il foro del titolare del sito.</p>
@@ -89,11 +86,12 @@
 </main>
 
 <footer class="site-footer">
-  <p>© {{YEAR}} {{OWNER_NAME}} · Gina è un progetto indipendente, non affiliato a WhatsApp o Meta.</p>
+  <p>© {{YEAR}} {{OWNER_NAME}} · Gina fa parte dell'ecosistema Nottra · non affiliato a WhatsApp o Meta · <a href="mailto:contact@nottra.is-a.dev">contact@nottra.is-a.dev</a></p>
   <nav aria-label="Link legali">
     <a href="{{BASE_URL}}/autore.html">Autore</a>
     <a href="{{BASE_URL}}/privacy.html">Privacy</a>
-    <a href="{{BASE_URL}}/privacy.html#cookie" data-cookie-settings>Cookie</a>
+    <a href="{{BASE_URL}}/privacy.html#cookie">Cookie</a>
+    <a href="mailto:contact@nottra.is-a.dev">Email</a>
     <a href="{{BASE_URL}}/termini.html">Termini</a>
     <a href="{{BASE_URL}}/security.txt">Sicurezza</a>
     <a href="{{REPO_URL}}" rel="noopener">GitHub</a>
